@@ -69,7 +69,7 @@ public sealed class UserStrategySettings
 {
     public long Id { get; set; }
     public required string UserId { get; set; }
-    public bool MultiTfSmcEnabled { get; set; } = true;
+    public bool MultiTfSmcEnabled { get; set; } = false;
     public decimal MinConfidence { get; set; } = 75m;
     public bool AddonEmaAlignment1H { get; set; }
     public bool AddonRsiFilter { get; set; }
