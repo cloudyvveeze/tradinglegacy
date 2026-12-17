@@ -5,6 +5,10 @@ services:
     region: singapore
     plan: starter
     healthCheckPath: /api/health
+    disk:
+      name: tradinglegacy-persistent-data
+      mountPath: /var/data
+      sizeGB: 1
     envVars:
       - key: ASPNETCORE_ENVIRONMENT
         value: Production
