@@ -1,33 +1,37 @@
 namespace TradingLegacy.Services;
 
 public sealed record AutoRiskResult(
-    bool Valid,
-    string? Error,
+    decimal RiskPercent,
     decimal RiskAmountUsdt,
     decimal PositionSizeUnits,
-    decimal NotionalValueUsdt,
-    decimal StopDistancePct);
+    decimal NotionalValueUsdt);
 
 public static class AutoRiskService
 {
-    public static AutoRiskResult Calculate(decimal balanceUsdt, decimal riskPercent, decimal entryPrice, decimal stopLoss)
+    public static readonly decimal[] Percents = [0.5m, 1m, 2m, 3m, 5m];
+    private const decimal MaxLeverage = 5m;
+
+    /// <summary>The chosen percent is the ceiling; the real risk is reduced by trade speed and stop distance.</summary>
+    public static AutoRiskResult Calculate(decimal balanceUsdt, decimal maxRiskPercent, string speed, decimal entryPrice, decimal stopLoss)
     {
-        if (balanceUsdt <= 0m)
-            return new(false, "Баланс должен быть больше 0 USDT.", 0m, 0m, 0m, 0m);
-        if (riskPercent is <= 0m or > 25m)
-            return new(false, "Процент риска должен быть в диапазоне от 0.1% до 25%.", 0m, 0m, 0m, 0m);
-        if (entryPrice <= 0m || stopLoss <= 0m)
-            return new(false, "Entry и Stop Loss должны быть положительными.", 0m, 0m, 0m, 0m);
+        var stop = Math.Abs(entryPrice - stopLoss);
+        if (balanceUsdt <= 0m || maxRiskPercent <= 0m || entryPrice <= 0m || stop <= 0m)
+            return new(0m, 0m, 0m, 0m);
 
-        var stopDist = Math.Abs(entryPrice - stopLoss);
-        if (stopDist <= 0m)
-            return new(false, "Stop Loss не может совпадать с ценой входа.", 0m, 0m, 0m, 0m);
+        var stopRatio = stop / entryPrice;
+        var stopFactor = stopRatio <= 0.01m ? 1m : stopRatio <= 0.02m ? 0.75m : 0.5m;
+        var factor = speed switch
+        {
+            "low" => 0.5m * stopFactor,
+            "medium" => 0.75m * stopFactor,
+            "high" => 1m,
+            _ => stopFactor
+        };
 
-        var riskUsdt = Math.Round(balanceUsdt * (riskPercent / 100m), 2);
-        var qty = Math.Round(riskUsdt / stopDist, 4);
-        var notional = Math.Round(qty * entryPrice, 2);
-        var stopPct = Math.Round((stopDist / entryPrice) * 100m, 2);
-
-        return new(true, null, riskUsdt, qty, notional, stopPct);
+        var qty = balanceUsdt * maxRiskPercent / 100m * factor / stop;
+        qty = Math.Min(qty, balanceUsdt * MaxLeverage / entryPrice);
+        qty = Math.Round(qty, 6, MidpointRounding.ToZero);
+        var risk = qty * stop;
+        return new(Math.Round(risk / balanceUsdt * 100m, 2), Math.Round(risk, 2), qty, Math.Round(qty * entryPrice, 2));
     }
 }

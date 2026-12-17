@@ -20,3 +20,5 @@ services:
         sync: false
       - key: Security__MasterKey
         generateValue: true
+      - key: PAY_PHONE
+        sync: false

@@ -8,7 +8,7 @@ public sealed record BybitVerifyResult(bool Ok, string Message, string Permissio
 
 public sealed class BybitAccountVerifier(HttpClient http)
 {
-    public async Task<BybitVerifyResult> VerifyAsync(string apiKey, string apiSecret, CancellationToken ct = default)
+    public async Task<BybitVerifyResult> VerifyAsync(string apiKey, string apiSecret, bool testnet, CancellationToken ct = default)
     {
         if (string.IsNullOrWhiteSpace(apiKey) || string.IsNullOrWhiteSpace(apiSecret))
             return new(false, "API Key и API Secret обязательны.", "None");
@@ -22,7 +22,7 @@ public sealed class BybitAccountVerifier(HttpClient http)
                 Encoding.UTF8.GetBytes(apiSecret),
                 Encoding.UTF8.GetBytes(preSign))).ToLowerInvariant();
 
-            using var req = new HttpRequestMessage(HttpMethod.Get, "/v5/user/query-api");
+            using var req = new HttpRequestMessage(HttpMethod.Get, (testnet ? "https://api-testnet.bybit.com" : "https://api.bybit.com") + "/v5/user/query-api");
             req.Headers.Add("X-BAPI-API-KEY", apiKey);
             req.Headers.Add("X-BAPI-SIGN", sign);
             req.Headers.Add("X-BAPI-SIGN-TYPE", "2");
@@ -39,6 +39,9 @@ public sealed class BybitAccountVerifier(HttpClient http)
             }
 
             var readOnly = doc.RootElement.GetProperty("result").GetProperty("readOnly").GetInt32();
+            if (doc.RootElement.GetProperty("result").TryGetProperty("permissions", out var pm) && pm.TryGetProperty("Wallet", out var wallet)
+                && wallet.EnumerateArray().Any(x => x.GetString() == "Withdraw"))
+                return new(false, "Ключ с правом вывода средств не принимается. Отключите Withdraw.", "Invalid");
             var perms = readOnly == 1 ? "ReadOnly" : "ContractTrade";
             return new(true, "Ключ подтвержден биржей Bybit.", perms);
         }

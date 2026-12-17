@@ -17,10 +17,16 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : Ident
     public DbSet<SignalDelivery> SignalDeliveries => Set<SignalDelivery>();
     public DbSet<DailyUsageCounter> DailyUsageCounters => Set<DailyUsageCounter>();
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+    public DbSet<Trade> Trades => Set<Trade>();
+    public DbSet<PaymentRequest> PaymentRequests => Set<PaymentRequest>();
+    public DbSet<UserAvatar> UserAvatars => Set<UserAvatar>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
+
+        builder.Entity<Trade>().HasIndex(x => new { x.UserId, x.SignalRecordId }).IsUnique();
+        builder.Entity<UserAvatar>().HasKey(x => x.UserId);
 
         builder.Entity<UserIdentityLink>()
             .HasIndex(x => new { x.Provider, x.ProviderUserId })

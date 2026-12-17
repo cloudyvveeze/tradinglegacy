@@ -61,6 +61,7 @@ public sealed class ExchangeAccount
     public required byte[] ApiSecretEncrypted { get; set; }
     public required byte[] ApiSecretSalt { get; set; }
     public bool IsVerified { get; set; }
+    public bool IsTestnet { get; set; }
     public string PermissionsSummary { get; set; } = "ReadOnly";
     public DateTime CreatedUtc { get; set; } = DateTime.UtcNow;
 }
@@ -84,6 +85,16 @@ public sealed class UserRiskSettings
     public bool AutoRiskEnabled { get; set; } = true;
     public decimal RiskPercent { get; set; } = 1.0m;
     public decimal ReferenceBalanceUsdt { get; set; } = 1000m;
+    public string Speed { get; set; } = "auto"; // low | medium | high | auto
+}
+
+// Stored in PostgreSQL so it survives redeploys (container files do not).
+public sealed class UserAvatar
+{
+    public required string UserId { get; set; }
+    public required byte[] Data { get; set; }
+    public required string ContentType { get; set; }
+    public long Version { get; set; }
 }
 
 public sealed class UserTradingSettings

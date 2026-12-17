@@ -4,7 +4,8 @@ public sealed record StrategyAddonFlags(
     bool EmaAlignment1H = false,
     bool RsiFilter = false,
     bool AtrVolatility = false,
-    bool CandleQuality = false);
+    bool CandleQuality = false,
+    string Speed = "medium");
 
 public sealed record SignalCandidate(
     string Symbol,
@@ -85,8 +86,15 @@ public sealed class MultiTfSmcStrategy
             if (range <= 0m || body / range < 0.45m) return null;
         }
 
+        // Trade speed: how strict the entry has to be. "auto" follows current volatility.
+        var speed = addons.Speed != "auto" ? addons.Speed
+            : m15Atr / price >= 0.006m ? "low"
+            : m15Atr / price <= 0.0025m ? "high" : "medium";
+        var volumeFactor = speed == "low" ? 1.5m : speed == "high" ? 1.05m : 1.25m;
+        var maxStop = speed == "low" ? 0.025m : 0.035m;
+
         var avgVol = Indicators.SmaVolume(m15Closed[..^1], 20);
-        if (avgVol <= 0m || cur15.Volume < avgVol * 1.25m) return null;
+        if (avgVol <= 0m || cur15.Volume < avgVol * volumeFactor) return null;
 
         // 15m Sweep + MSS
         var lastIdx = m15Closed.Length - 1;
@@ -110,7 +118,7 @@ public sealed class MultiTfSmcStrategy
 
             var sl = Math.Min(prev15.Low, cur15.Low) - m15Atr * 0.5m;
             var risk = price - sl;
-            if (risk <= 0m || risk / price > 0.035m) return null;
+            if (risk <= 0m || risk / price > maxStop) return null;
 
             var tp = price + risk * 3.0m;
             reasons.Add("15m Sweep Low + MSS");
@@ -124,7 +132,7 @@ public sealed class MultiTfSmcStrategy
 
             var sl = Math.Max(prev15.High, cur15.High) + m15Atr * 0.5m;
             var risk = sl - price;
-            if (risk <= 0m || risk / price > 0.035m) return null;
+            if (risk <= 0m || risk / price > maxStop) return null;
 
             var tp = price - risk * 3.0m;
             reasons.Add("15m Sweep High + MSS");

@@ -55,7 +55,7 @@ public sealed class BacktestEngine(MultiTfSmcStrategy strategy)
         var rng=new Random(731);var sims=new double[1000];var profitable=0;
         for(int k=0;k<1000;k++){double e=0,p=0,m=0;for(int j=0;j<n;j++){e+=vals[rng.Next(n)];p=Math.Max(p,e);m=Math.Max(m,p-e);}sims[k]=m;if(e>0)profitable++;}
         Array.Sort(sims);var total=vals.Sum();
-        return new(n,(decimal)wins.Length/n*100,(decimal)total,(decimal)mean,losses.Length==0?decimal.MaxValue:(decimal)(wins.Sum()/Math.Abs(losses.Sum())),
+        return new(n,(decimal)wins.Length/n*100,(decimal)total,(decimal)mean,losses.Length==0?(wins.Length==0?0m:999m):(decimal)(wins.Sum()/Math.Abs(losses.Sum())),
             (decimal)dd,maxStreak,sd==0?0:mean/(sd/Math.Sqrt(n)),(mean-1.96*sd/Math.Sqrt(n)),(mean+1.96*sd/Math.Sqrt(n)),sims[500],sims[950],(double)profitable/1000,t);
     }
 }
