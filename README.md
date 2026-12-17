@@ -17,7 +17,21 @@ Backtest fills at the next 15m open, uses conservative stop-first intrabar handl
 1. Create a bot with `@BotFather` and copy its HTTP API token.
 2. Set the production environment variables `Telegram__BotToken=<token>` and `Telegram__BotUsername=<bot_username_without_at>` (for example `tradinglegacy_bot`). Never put the real token in source control or expose it to the browser.
 3. Deploy/restart the app. The hosted `TelegramBotWorker` starts long polling automatically when a token is configured. Do not configure a webhook for the same bot while long polling is enabled.
-4. Sign in to TradingLegacy → Telegram → **Подключить Telegram**. Open the one-time `t.me` link and press **Start**. The code expires after 10 minutes and is stored only as a SHA-256 hash in the audit table; successful linking consumes it.
-5. The bot supports `/start`, `/help`, `/status`, and `/unlink`. The user can also unlink from the web cabinet. Signal notifications are sent to the linked Telegram chat when the scanner delivers a signal.
+4. For one-tap sign-in inside Telegram, configure the bot's **Menu Button / Main Mini App** in BotFather with the deployed HTTPS web-app URL. The page then receives Telegram `initData`; the server validates its HMAC using the bot token and signs the user in (creating a Telegram-linked Free profile on first use). A plain `t.me` chat launch without a configured Mini App does not provide `initData` and cannot authenticate the website session by itself.
+5. Existing email users can still connect Telegram from **Telegram → Подключить Telegram**. Open the one-time `t.me` link and press **Start**. The code expires after 10 minutes and is stored only as a SHA-256 hash; successful linking consumes it.
+6. The bot supports `/start`, `/help`, `/status`, and `/unlink`. Signal notifications are sent to the linked Telegram chat when the scanner delivers a signal.
 
 The bot needs outbound HTTPS access to `api.telegram.org`. For multiple application replicas, run the polling worker on only one replica (or replace polling with a webhook/leader-election arrangement) to avoid competing `getUpdates` consumers. Telegram linking and delivery require the existing PostgreSQL schema; no new database entity is introduced.
+
+## Account onboarding and profile
+The public entry flow is now: welcome page → sign-in/registration → first-login plan selection modal → private workspace. Public navigation no longer exposes pricing or a terminal shortcut before authentication. The plan selector is available later from **My profile**, where the current plan, expiry, daily signal usage, total delivered signals, connected exchange-account count, and account creation date are shown.
+
+The initial Free plan selection is persisted through `POST /api/subscription/select` and recorded in `AuditLogs`; no new database table is required. Plus/Prime are displayed as options but are deliberately not activated because no payment provider/checkout integration exists in this project. The API returns a clear conflict response instead of granting a paid plan without payment. Paid plans can still be assigned by an authorized administrator through the existing admin endpoint.
+
+Profile activity currently reports platform usage (signal deliveries and linked exchange accounts), not trading PnL. PnL and win-rate statistics require a persisted execution/trade journal, which is not part of the current data model.
+
+## Персонализация оформления
+
+В разделе «Оформление» доступны пять встроенных тем (тёмная, тёмно-оранжевая, фиолетовая, ледяная и багровая), конструктор собственной палитры с пятью цветовыми параметрами, генератор случайной палитры, сохранение нескольких пользовательских тем, а также импорт и экспорт палитры по коду.
+
+Настройки темы хранятся в localStorage текущего браузера и устройства. Они переживают обновление страницы и перезапуск Render, но пока не синхронизируются между устройствами и браузерами одного пользователя.

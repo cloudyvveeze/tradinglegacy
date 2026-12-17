@@ -17,6 +17,7 @@
       --lime-text: #08090B;
       --pos: #22C55E;
       --neg: #EF4444;
+      --acc: var(--lime); --acc2: #ffb020; --acc-soft: rgba(204,255,0,.12); --acc-line: rgba(204,255,0,.35); --glass: rgba(8,10,16,.55); --line-hi: var(--border);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -49,7 +50,15 @@
     }
 
     /* Hero Section */
-    .hero { padding: 64px 0 48px; text-align: center; max-width: 720px; margin: 0 auto; }
+    #secLanding { position:relative; isolation:isolate; }
+    #secLanding::before { content:""; position:absolute; z-index:-1; inset:0 -4vw auto; height:640px; pointer-events:none; background:linear-gradient(180deg,rgba(5,8,7,.12) 0%,rgba(5,8,7,.42) 48%,#08090b 100%),url('/assets/tradinglegacy-market-bg.png') center 38%/cover no-repeat; opacity:.88; }
+    .hero { padding: 104px 0 82px; text-align: center; max-width: 820px; margin: 0 auto; text-shadow:0 2px 24px rgba(0,0,0,.7); }
+    .hero p { max-width:690px; margin-left:auto; margin-right:auto; }
+    .hero .badge { backdrop-filter:blur(12px); background:rgba(204,255,0,.12); border:1px solid rgba(204,255,0,.24); }
+    .card,.kpi,.sidebar { background:var(--surface); backdrop-filter:blur(16px); box-shadow:0 14px 40px rgba(0,0,0,.16); }
+    header { border-bottom-color:var(--border); backdrop-filter:blur(14px); }
+    .card { border-color:var(--border); }
+    .card:hover,.kpi:hover { border-color:var(--acc-line); }
     .hero h1 { font-size: clamp(34px, 5vw, 56px); font-weight: 800; letter-spacing: -0.04em; line-height: 1.08; margin-bottom: 18px; }
     .hero p { color: var(--muted); font-size: 17px; margin-bottom: 28px; }
 
@@ -115,6 +124,93 @@
     .badge-lime { background: rgba(204, 255, 0, 0.14); color: var(--lime); }
     .badge-warn { background: rgba(234, 179, 8, 0.15); color: #FACC15; }
     .hidden { display: none !important; }
+    .theme-card{position:relative;text-align:left;padding:15px;border:1px solid var(--border);border-radius:15px;background:var(--surface);color:var(--text);cursor:pointer;display:flex;flex-direction:column;gap:8px;min-height:112px;transition:.2s}
+    .theme-card:hover{transform:translateY(-2px);border-color:var(--lime)}.theme-card.active{border-color:var(--lime);background:var(--surface-hi);box-shadow:0 0 0 1px var(--lime) inset}
+    .tc-dots{display:flex;gap:7px}.tc-dots i{width:24px;height:24px;border-radius:8px;border:1px solid var(--border)}.tc-name{font-weight:750}.tc-desc{font-size:12px;color:var(--muted)}.tc-check{position:absolute;right:12px;top:12px;color:var(--lime);font-weight:900;display:none}.theme-card.active .tc-check{display:block}
+    .theme-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:11px;margin:16px 0}
+    .theme-pickers{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:14px 0}.theme-pick{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:var(--bg)}.theme-pick span{font-size:13px;color:var(--muted)}.theme-pick input{width:34px;height:30px;border:0;background:transparent;cursor:pointer}.theme-pick code{font-size:11px;color:var(--muted)}
+    .theme-actions{display:flex;gap:10px;flex-wrap:wrap}.theme-preview{padding:16px;border:1px solid var(--border);border-radius:15px;background:var(--surface);margin-top:14px}
+    .theme-fade *{transition:background-color .22s,color .22s,border-color .22s!important}
+    @media(max-width:620px){.theme-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.theme-pickers{grid-template-columns:1fr}}
+
+    /* TradingLegacy responsive product UI */
+    html { scroll-behavior:smooth; }
+    button:focus-visible,input:focus-visible,select:focus-visible { outline:2px solid var(--lime); outline-offset:2px; }
+    .page-head { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; margin:8px 0 22px; }
+    .page-head p,.muted { color:var(--muted); font-size:14px; }
+    .page-title { font-size:clamp(23px,3vw,30px); letter-spacing:-.03em; margin-bottom:5px; }
+    .app-grid { min-height:calc(100vh - 100px); align-items:start; }
+    .sidebar { position:sticky; top:16px; padding:12px; background:var(--surface); border:1px solid var(--border); border-radius:18px; }
+    .side-btn { width:100%; transition:background .15s,color .15s; }
+    .side-btn:hover { background:var(--surface-hi); color:var(--text); }
+    main { min-width:0; }
+    .card h2,.card h3 { letter-spacing:-.02em; }
+    .card p { line-height:1.65; }
+    .field-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+    .field { min-width:0; }
+    .field label,.filter-option { display:flex; align-items:flex-start; gap:11px; color:#E5E7EB; font-size:14px; line-height:1.45; }
+    .filter-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:16px 0 20px; }
+    input[type=checkbox] { appearance:none; -webkit-appearance:none; flex:0 0 19px; width:19px; height:19px; margin:1px 0 0; border:1px solid #596170; border-radius:6px; background:#0b0d10; cursor:pointer; position:relative; }
+    input[type=checkbox]:checked { background:var(--lime); border-color:var(--lime); }
+    input[type=checkbox]:checked:after { content:'✓'; position:absolute; inset:-1px 0 0; color:#08090B; font-size:14px; font-weight:900; text-align:center; }
+    .bt-settings { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:18px 0; }
+    .bt-settings .inp { margin:6px 0 0; }
+    .bt-actions { display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+    .result-panel { margin-top:18px; padding:16px; border-radius:14px; background:#090b0e; border:1px solid var(--border); overflow:auto; }
+    .result-panel pre,.admin-json { white-space:pre-wrap; overflow-wrap:anywhere; color:#D8DEE9; font-size:12px; line-height:1.65; }
+    .comparison { width:100%; border-collapse:separate; border-spacing:0; min-width:650px; font-size:14px; }
+    .comparison th,.comparison td { padding:14px 16px; border-bottom:1px solid var(--border); text-align:left; vertical-align:middle; }
+    .comparison thead th { background:#20242b; color:#fff; font-weight:700; position:sticky; top:0; }
+    .comparison tbody tr:nth-child(even) { background:#15181e; }
+    .comparison tbody td:not(:first-child),.comparison thead th:not(:first-child) { text-align:center; }
+    .comparison-wrap { overflow-x:auto; border:1px solid var(--border); border-radius:14px; margin-top:18px; }
+    .admin-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin:16px 0; }
+    .admin-stat { background:#0b0d10; border:1px solid var(--border); border-radius:14px; padding:14px; }
+    .admin-stat strong { display:block; font-size:24px; margin-top:5px; }
+    .admin-user { display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:12px; align-items:center; padding:13px 0; border-bottom:1px solid var(--border); font-size:13px; }
+    .status-dot { display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--pos); margin-right:7px; }
+    .status-dot.off { background:var(--neg); }
+    .empty-state { padding:28px 16px; border:1px dashed #353b46; border-radius:14px; text-align:center; color:var(--muted); }
+    .top-cta { white-space:nowrap; }
+    @media(max-width:820px) {
+      .container { padding:0 14px; }
+      header { gap:10px; padding:14px 0; flex-wrap:wrap; }
+      #publicNav { gap:10px; flex-wrap:wrap; justify-content:flex-end; }
+      #publicNav button { font-size:12px; }
+      .app-grid { display:flex; flex-direction:column; gap:14px; padding:14px 0; }
+      .sidebar { position:static; width:100%; display:flex; flex-direction:row; overflow-x:auto; gap:6px; padding:8px; scrollbar-width:thin; }
+      .side-btn { flex:0 0 auto; width:auto; white-space:nowrap; padding:10px 13px; }
+      main { width:100%; }
+      .field-grid,.filter-list { grid-template-columns:1fr; }
+      .bt-settings { grid-template-columns:1fr; }
+      .admin-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .admin-user { grid-template-columns:minmax(0,1fr) auto; }
+      .admin-user .user-meta { grid-column:1/-1; }
+      #secLanding::before { inset:0 -14px auto; height:560px; background-position:58% top; }
+      .hero { padding:72px 0 54px; }
+      .plan-card { padding:22px; }
+    }
+
+    .modal-backdrop{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.78);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto}
+    .modal-card{width:min(980px,100%);max-height:92vh;overflow:auto;background:#101318;border:1px solid #303641;border-radius:24px;padding:26px;box-shadow:0 24px 90px rgba(0,0,0,.55)}
+    .modal-head{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;margin-bottom:20px}
+    .modal-close{border:1px solid var(--border);background:#191d24;color:#fff;border-radius:12px;width:40px;height:40px;font-size:26px;cursor:pointer;line-height:1}
+    .modal-plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+    .modal-plan{background:#171b22;border:1px solid #303641;border-radius:18px;padding:20px;display:flex;flex-direction:column;justify-content:space-between;min-height:320px}
+    .modal-plan.featured{border-color:var(--lime);background:linear-gradient(160deg,rgba(204,255,0,.09),#171b22 48%)}
+    .modal-plan.prime{background:linear-gradient(160deg,rgba(125,75,210,.16),#171b22 48%)}
+    .modal-plan .plan-price{font-size:30px;margin:12px 0}
+    .modal-plan .plan-features{margin:18px 0 22px}
+    .modal-plan button{width:100%}
+    @media(max-width:760px){.modal-card{padding:18px}.modal-plans{grid-template-columns:1fr}.modal-plan{min-height:0}.modal-head h2{font-size:22px}}
+    @media(max-width:420px) { .top-cta { padding:10px 12px; } .admin-grid { grid-template-columns:1fr 1fr; } .page-head { flex-direction:column; } }
+
+
+    .profile-hero{position:relative;overflow:hidden;border:1px solid #29302a;border-radius:22px;background:linear-gradient(115deg,rgba(11,15,12,.98),rgba(17,22,18,.9)),url('/assets/tradinglegacy-market-bg.png') center 42%/cover;margin-bottom:18px;box-shadow:0 18px 55px rgba(0,0,0,.24)}
+    .profile-cover{height:105px;background:linear-gradient(90deg,rgba(204,255,0,.12),transparent 55%),url('/assets/tradinglegacy-market-bg.png') center 44%/cover;opacity:.72;border-bottom:1px solid rgba(204,255,0,.12)}
+    .profile-identity{display:flex;align-items:center;gap:18px;padding:0 24px 18px;margin-top:-42px;position:relative;flex-wrap:wrap}.avatar-wrap{position:relative;flex:0 0 94px}.profile-avatar{width:94px;height:94px;object-fit:cover;border-radius:25px;border:3px solid #111710;background:#20251d;box-shadow:0 8px 26px #000}.avatar-edit{position:absolute;right:-5px;bottom:-5px;width:31px;height:31px;display:grid;place-items:center;border-radius:50%;background:var(--lime);color:#08090b;font-weight:900;border:3px solid #111710;cursor:pointer}.profile-name-block{min-width:180px;flex:1;padding-top:37px}.profile-eyebrow{font-size:10px;letter-spacing:.18em;color:var(--lime);font-weight:800}.profile-name-block h2{font-size:24px;letter-spacing:-.04em;margin:3px 0}.profile-name-block p{font-size:13px;margin-top:2px}.profile-active{margin:38px 0 0 auto}.profile-hero-foot{display:flex;justify-content:space-between;gap:10px;padding:12px 24px;background:rgba(0,0,0,.23);border-top:1px solid rgba(255,255,255,.06);color:#9ba39a;font-size:12px}.profile-online{color:#a7b3a5}.profile-online i{display:inline-block;width:7px;height:7px;background:#a3e635;border-radius:50%;margin-right:6px;box-shadow:0 0 10px #a3e635}.profile-main-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr);gap:16px;align-items:start}.profile-left,.profile-right{min-width:0}.profile-sub-card{background:radial-gradient(ellipse at 90% 0%,rgba(204,255,0,.11),transparent 48%),linear-gradient(145deg,#171d16,#111317 65%);border-color:#3b4729}.profile-sub-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.profile-plan-name{font-size:30px;letter-spacing:-.04em;margin:5px 0}.profile-plan-icon{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;background:rgba(204,255,0,.12);color:var(--lime);font-size:25px}.profile-sub-meta{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0}.profile-sub-meta div{padding:12px;background:rgba(0,0,0,.24);border:1px solid rgba(255,255,255,.06);border-radius:12px}.profile-sub-meta span,.profile-stat span{display:block;color:var(--muted);font-size:12px}.profile-sub-meta strong{display:block;font-size:15px;margin-top:4px}.profile-sub-card .btn-lime{width:100%}.profile-section-head{display:flex;justify-content:space-between;gap:12px;align-items:center}.profile-section-head .muted{font-size:12px;margin-top:3px}.profile-used-label{font-size:14px;color:var(--lime)}.profile-progress{height:9px;border-radius:99px;background:#272c32;overflow:hidden;margin:18px 0 7px}.profile-progress span{display:block;width:0;height:100%;border-radius:99px;background:linear-gradient(90deg,#9ac900,var(--lime));box-shadow:0 0 14px rgba(204,255,0,.3);transition:width .25s}.profile-progress-foot{display:flex;justify-content:space-between;color:var(--muted);font-size:11px}.profile-stats-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:15px}.profile-stat{background:#0b0d10;border:1px solid var(--border);padding:13px;border-radius:13px;min-width:0}.profile-stat strong{font-size:23px;display:block;margin-top:5px}.profile-detail-row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);font-size:13px}.profile-detail-row span{color:var(--muted)}.profile-detail-row strong{text-align:right;overflow-wrap:anywhere}.profile-green{color:var(--lime)}.profile-avatar-hint{font-size:11px;margin-top:14px}
+    @media(max-width:760px){.profile-main-grid{grid-template-columns:1fr}.profile-identity{padding:0 16px 16px;gap:13px}.profile-avatar{width:78px;height:78px;border-radius:21px}.avatar-wrap{flex-basis:78px}.profile-name-block{padding-top:37px}.profile-name-block h2{font-size:20px}.profile-active{margin:0 0 0 91px}.profile-hero-foot{padding:11px 16px}.profile-stats-grid{grid-template-columns:1fr 1fr 1fr}.profile-stat{padding:10px}.profile-stat strong{font-size:19px}}
+
   </style>
 </head>
 <body>
@@ -123,9 +219,7 @@
       <div class="logo"><span class="logo-dot"></span>TradingLegacy</div>
       <nav id="publicNav">
         <button class="active" onclick="showPublic('landing')">Обзор</button>
-        <button onclick="showPublic('pricing')">Тарифы</button>
-        <button onclick="showPublic('auth')">Войти</button>
-        <button class="btn-lime" onclick="enterApp()">Открыть терминал</button>
+        <button onclick="showPublic('auth');authMode('login')">Войти / Регистрация</button>
       </nav>
     </header>
 
@@ -136,62 +230,16 @@
         <h1>Институциональный поиск точек входа без рыночного шума.</h1>
         <p>Каскадный анализ ликвидности Bybit, строгий контроль риска AutoRisk и изолированная мультиаккаунт-инфраструктура.</p>
         <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
-          <button class="btn-lime" onclick="showPublic('auth')">Создать аккаунт</button>
-          <button class="btn-ghost" onclick="showPublic('pricing')">Сравнить тарифы</button>
+          <button class="btn-lime" onclick="showPublic('auth');authMode('register')">Создать аккаунт</button>
+          <button class="btn-ghost" onclick="showPublic('auth');authMode('login')">У меня уже есть аккаунт</button>
         </div>
       </div>
-    </section>
-
-    <!-- PRICING -->
-    <section id="secPricing" class="hidden">
-      <div class="plans-grid">
-        <div class="plan-card plan-free">
-          <div>
-            <div class="plan-name">TradingLegacy Free</div>
-            <div class="plan-price">0 ₽ <span>/ мес</span></div>
-            <ul class="plan-features">
-              <li>• До 5 уникальных сигналов в день</li>
-              <li>• 1 подключённый аккаунт Bybit</li>
-              <li>• Базовая стратегия Multi-TF SMC</li>
-              <li>• Калькулятор AutoRisk</li>
-            </ul>
-          </div>
-          <button class="btn-ghost" style="width: 100%;" onclick="showPublic('auth')">Начать бесплатно</button>
-        </div>
-
-        <div class="plan-card plan-plus">
-          <div>
-            <div class="plan-name">TradingLegacy+ <span style="font-size:12px;background:#CCFF00;color:#08090B;border-radius:20px;padding:4px 8px">Популярный выбор</span></div>
-            <div class="plan-price">59 ₽ <span>/ мес</span></div>
-            <ul class="plan-features">
-              <li>• До 20 уникальных сигналов в день</li>
-              <li>• 1 подключённый аккаунт Bybit</li>
-              <li>• Все дополнения стратегий (Add-ons)</li>
-              <li>• Расширенные фильтры и Telegram-алерты</li>
-            </ul>
-          </div>
-          <button class="btn-lime" style="width: 100%;" onclick="showPublic('auth')">Выбрать Plus</button>
-        </div>
-
-        <div class="plan-card plan-prime">
-          <div>
-            <div class="plan-name">TradingLegacyPrime</div>
-            <div class="plan-price">119 ₽ <span>/ мес</span></div>
-            <ul class="plan-features">
-              <li>• Неограниченное количество сигналов</li>
-              <li>• Неограниченное число аккаунтов Bybit</li>
-              <li>• Все дополнения стратегий</li>
-              <li>• Полный доступ ко всем функциям</li>
-            </ul>
-          </div>
-          <button class="btn-lime" style="width: 100%;" onclick="showPublic('auth')">Выбрать Prime</button>
-        </div>
+      <div class="plans-grid" style="margin-top:12px">
+        <div class="card"><span class="badge badge-lime">01 · ANALYSIS</span><h3 style="margin:12px 0 7px">Multi-TF SMC</h3><p class="muted">Поиск Sweep и MSS с последовательной проверкой контекста на дневном, часовом и 15-минутном таймфреймах.</p></div>
+        <div class="card"><span class="badge badge-lime">02 · CONTROL</span><h3 style="margin:12px 0 7px">AutoRisk</h3><p class="muted">Расчёт объёма позиции по балансу, допустимому риску и расстоянию до Stop Loss.</p></div>
+        <div class="card"><span class="badge badge-lime">03 · DELIVERY</span><h3 style="margin:12px 0 7px">Персональные сигналы</h3><p class="muted">Лента подтверждённых сетапов и Telegram-уведомления с учётом лимитов подписки.</p></div>
       </div>
-      <div class="card" style="overflow:auto;margin:24px 0"><h2>Сравнение тарифов</h2><table style="width:100%;border-collapse:collapse"><thead><tr><th>Возможность</th><th>Free</th><th>Plus</th><th>Prime</th></tr></thead><tbody>
-      <tr><td>Сигналы в день</td><td>5</td><td>20</td><td>∞</td></tr><tr><td>Аккаунты Bybit</td><td>1</td><td>1</td><td>∞</td></tr>
-      <tr><td>EMA Alignment 1H / RSI / ATR / Candle Quality</td><td>—</td><td>Все</td><td>Все</td></tr><tr><td>Telegram-уведомления</td><td>Базовые</td><td>Да</td><td>Приоритет</td></tr>
-      <tr><td>Backtest + Train/Test</td><td>14 дней без Add-ons</td><td>До 90 дней</td><td>До 90 дней</td></tr><tr><td>Приоритет режимов</td><td>Общий</td><td>Повышенный</td><td>Максимальный</td></tr></tbody></table>
-      <p style="color:var(--muted);margin-top:14px;font-size:13px">Даже одна качественная сделка может покрыть стоимость подписки; результаты торговли не гарантированы.</p></div>
+      <div class="card" style="text-align:center;padding:30px"><h2>От анализа к проверяемому решению</h2><p class="muted" style="max-width:650px;margin:9px auto 18px">Платформа объединяет поиск рыночной структуры, фильтрацию сетапов, оценку риска и проверку гипотез на исторических данных. Все торговые решения остаются под вашим контролем.</p><button class="btn-lime" onclick="showPublic('auth')">Создать рабочее пространство</button></div>
     </section>
 
     <!-- AUTH -->
@@ -209,7 +257,9 @@
     <section id="secApp" class="hidden">
       <div class="app-grid">
         <aside class="sidebar">
-          <button class="side-btn active" onclick="switchTab('dash', this)">Dashboard</button>
+          <button class="side-btn active" onclick="switchTab('dash', this)">Обзор</button>
+          <button class="side-btn" onclick="switchTab('profile', this)">Мой профиль</button>
+          <button class="side-btn" onclick="switchTab('style', this)">Оформление</button>
           <button class="side-btn" onclick="switchTab('signals', this)">Сигналы</button>
           <button class="side-btn" onclick="switchTab('strategies', this)">Стратегии и Add-ons</button>
           <button class="side-btn" onclick="switchTab('risk', this)">AutoRisk</button>
@@ -217,19 +267,23 @@
           <button class="side-btn" onclick="switchTab('modes', this)">Торговые режимы</button>
           <button class="side-btn" onclick="switchTab('telegram', this)">Telegram</button>
           <button class="side-btn" onclick="switchTab('backtest', this)">Бэктест (Train / Test)</button>
-          <button class="side-btn" onclick="switchTab('subscription', this)">Подписка</button>
           <button class="side-btn hidden" id="adminMenu" onclick="switchTab('admin', this)">Админ-панель</button>
           <button class="side-btn" onclick="logout()">Выйти</button>
         </aside>
 
         <main>
           <!-- DASHBOARD -->
-          <div id="tabDash">
+          <div id="tabDash"><div class="page-head"><div><h1 class="page-title">Рабочий стол</h1><p>Ключевые показатели и состояние вашего торгового профиля.</p></div></div>
             <div class="kpi-row">
               <div class="kpi"><div class="kpi-label">Тариф</div><div class="kpi-val" id="kpiPlan" style="color: var(--lime);">—</div></div>
               <div class="kpi"><div class="kpi-label">Лимит сигналов сегодня</div><div class="kpi-val" id="kpiLimit">—</div></div>
               <div class="kpi"><div class="kpi-label">Торговый режим</div><div class="kpi-val" id="kpiMode">INTEST</div></div>
               <div class="kpi"><div class="kpi-label">Signal Engine</div><div class="kpi-val" style="color: var(--pos);">READY</div></div>
+            </div>
+            <div class="plans-grid" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr));margin:0 0 16px">
+              <div class="card"><h3>Проверка гипотез</h3><p class="muted" style="margin:7px 0 12px">Сначала оцените фильтры на истории.</p><button class="btn-ghost" onclick="switchTab('backtest')">Открыть бэктест</button></div>
+              <div class="card"><h3>Контроль риска</h3><p class="muted" style="margin:7px 0 12px">Рассчитайте размер позиции до входа.</p><button class="btn-ghost" onclick="switchTab('risk')">Открыть AutoRisk</button></div>
+              <div class="card"><h3>Канал уведомлений</h3><p class="muted" style="margin:7px 0 12px">Проверьте статус Telegram-подключения.</p><button class="btn-ghost" onclick="switchTab('telegram')">Настроить Telegram</button></div>
             </div>
             <div class="card">
               <h3 style="margin-bottom: 8px;">Состояние системы</h3>
@@ -237,16 +291,41 @@
             </div>
           </div>
 
+          <!-- PROFILE -->
+          <div id="tabProfile" class="hidden">
+            <div class="page-head"><div><h1 class="page-title">Мой профиль</h1><p>Ваш аккаунт, подписка и история активности.</p></div><button class="btn-ghost" onclick="openSubscriptionModal(false)">Все тарифы</button></div>
+            <section class="profile-hero">
+              <div class="profile-cover"></div>
+              <div class="profile-identity">
+                <div class="avatar-wrap"><img id="profileAvatar" class="profile-avatar" alt="Аватар профиля" src="/assets/avatar-default.svg"><label class="avatar-edit" for="avatarUpload" title="Загрузить аватар">✎</label><input id="avatarUpload" type="file" accept="image/png,image/jpeg,image/webp" hidden onchange="uploadAvatar(this)"></div>
+                <div class="profile-name-block"><span class="profile-eyebrow">TRADINGLEGACY MEMBER</span><h2 id="profileName">Ваш профиль</h2><p id="profileEmail" class="muted">—</p><p id="profileTelegram" class="muted">Telegram: —</p></div>
+                <span class="badge badge-lime profile-active" id="profileStatus">АККАУНТ АКТИВЕН</span>
+              </div>
+              <div class="profile-hero-foot"><span id="profileSince">Участник с —</span><span class="profile-online"><i></i> Профиль активен</span></div>
+            </section>
+            <div class="profile-main-grid">
+              <div class="profile-left">
+                <section class="card profile-sub-card"><div class="profile-sub-top"><div><span class="profile-eyebrow">ВАШ ДОСТУП</span><h2 id="profilePlan" class="profile-plan-name">—</h2><p id="profilePlanDetail" class="muted">—</p></div><span class="profile-plan-icon">✦</span></div><div class="profile-sub-meta"><div><span>Срок действия</span><strong id="profileExpiry">—</strong></div><div><span>Сигналы в день</span><strong id="profileDailyLimit">—</strong></div></div><button class="btn-lime" onclick="openSubscriptionModal(false)">Управлять подпиской</button></section>
+                <section class="card"><div class="profile-section-head"><div><h3>Использование лимита</h3><p class="muted">Ежедневная статистика сигналов</p></div><strong id="profileUsedLabel" class="profile-used-label">—</strong></div><div class="profile-progress"><span id="profileUsageBar"></span></div><div class="profile-progress-foot"><span>Сегодня</span><span id="profileUsagePercent">—</span></div></section>
+                <section class="card"><h3>Статистика аккаунта</h3><div class="profile-stats-grid"><div class="profile-stat"><span>Получено сигналов</span><strong id="profileSignals">—</strong></div><div class="profile-stat"><span>Аккаунтов Bybit</span><strong id="profileAccounts">—</strong></div><div class="profile-stat"><span>Дней на платформе</span><strong id="profileDays">—</strong></div></div></section>
+              </div>
+              <div class="profile-right">
+                <section class="card"><h3>Личные данные</h3><div class="profile-detail-row"><span>Способ входа</span><strong id="profileLoginMethod">—</strong></div><div class="profile-detail-row"><span>Email</span><strong id="profileEmailDetail">—</strong></div><div class="profile-detail-row"><span>Telegram</span><strong id="profileTelegramDetail">—</strong></div><div class="profile-detail-row"><span>Статус</span><strong class="profile-green">Активен</strong></div><p class="muted profile-avatar-hint">Аватар можно изменить в любой момент. Поддерживаются JPG, PNG и WebP до 2 МБ.</p></section>
+                <section class="card"><h3>Активность</h3><p class="muted" style="margin:7px 0 12px">Сводка использования платформы. Торговая доходность появится после подключения журнала исполнения сделок.</p><div id="profileActivity" class="empty-state">Загрузка статистики…</div></section>
+              </div>
+            </div>
+          </div>
+
           <!-- SIGNALS -->
-          <div id="tabSignals" class="hidden">
+          <div id="tabSignals" class="hidden"><div class="page-head"><div><h1 class="page-title">Сигналы</h1><p>Подтверждённые рыночные сетапы и история доставки.</p></div></div>
             <div class="card">
               <h3 style="margin-bottom: 10px;">Лента сигналов</h3>
-              <p id="signalList" style="color: var(--muted); font-size: 14px; white-space: pre-line;">Новых подтверждённых сетапов (Sweep + MSS) пока нет. Дублирующиеся сигналы не расходуют дневной лимит.</p>
+              <div id="signalList" class="empty-state">Новых подтверждённых сетапов (Sweep + MSS) пока нет. Список обновится автоматически после доставки первого сигнала.</div>
             </div>
           </div>
 
           <!-- STRATEGIES & ADDONS -->
-          <div id="tabStrategies" class="hidden">
+          <div id="tabStrategies" class="hidden"><div class="page-head"><div><h1 class="page-title">Стратегии и фильтры</h1><p>Настройте подтверждения Multi-TF SMC под свой подход.</p></div></div>
             <div class="card">
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
                 <h3>Multi-TF SMC Strategy (1D / 1H / 15m)</h3>
@@ -265,7 +344,7 @@
           </div>
 
           <!-- AUTORISK -->
-          <div id="tabRisk" class="hidden">
+          <div id="tabRisk" class="hidden"><div class="page-head"><div><h1 class="page-title">AutoRisk</h1><p>Рассчитайте размер позиции до открытия сделки.</p></div></div>
             <div class="card">
               <h3 style="margin-bottom: 14px;">Калькулятор AutoRisk</h3>
               <input class="inp" id="rBal" type="number" value="1000" placeholder="Баланс (USDT)" />
@@ -278,7 +357,7 @@
           </div>
 
           <!-- BYBIT ACCOUNTS -->
-          <div id="tabBybit" class="hidden">
+          <div id="tabBybit" class="hidden"><div class="page-head"><div><h1 class="page-title">Аккаунты Bybit</h1><p>Подключение и контроль API-доступа к бирже.</p></div></div>
             <div class="card">
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
                 <h3>Подключение Bybit API</h3>
@@ -294,7 +373,7 @@
           </div>
 
           <!-- TRADING MODES -->
-          <div id="tabModes" class="hidden">
+          <div id="tabModes" class="hidden"><div class="page-head"><div><h1 class="page-title">Торговые режимы</h1><p>Выберите безопасный режим работы платформы.</p></div></div>
             <div class="card">
               <h3 style="margin-bottom: 12px;">Торговые режимы</h3>
               <p style="color: var(--muted); font-size: 13px; margin-bottom: 14px;">Реальный адаптер выставления приватных ордеров на Bybit не подключён — фиктивное открытие позиций заблокировано на сервере.</p>
@@ -320,50 +399,91 @@
               <div id="telegramFeedback" role="status" style="margin-top:12px"></div>
             </div>
           </div>
-          <div id="tabBacktest" class="hidden card"><h2>Бэктест (Train / Test)</h2>
-            <input class="inp" id="btSymbol" value="BTCUSDT"><select class="inp" id="btDays"><option>14</option><option>30</option><option>60</option><option>90</option></select><select class="inp" id="btSplit"><option value="70">70 / 30</option><option value="80">80 / 20</option></select>
-            <label><input type="checkbox" id="btEma"> EMA Alignment 1H</label><label><input type="checkbox" id="btRsi"> RSI Filter</label><label><input type="checkbox" id="btAtr"> ATR Volatility</label><label><input type="checkbox" id="btCandle"> Candle Quality</label><button class="btn-lime" onclick="runBacktest()">Запустить</button><pre id="btResult"></pre></div>
-          <div id="tabSubscription" class="hidden card"><h2>Подписка</h2><div id="subscriptionInfo"></div></div>
-          <div id="tabAdmin" class="hidden card"><h2>Админ-панель</h2><div id="adminStats"></div><input class="inp" id="adminSearch" placeholder="Поиск email"><button class="btn-lime" onclick="searchAdminUsers()">Найти</button><pre id="adminUsers"></pre><pre id="adminAudit"></pre></div>
+          <div id="tabBacktest" class="hidden">
+            <div class="page-head"><div><h1 class="page-title">Бэктест Train / Test</h1><p>Проверьте устойчивость стратегии на исторических данных до использования в реальном режиме.</p></div><span class="badge badge-lime">Исторические данные Bybit</span></div>
+            <div class="card"><h3>Параметры тестирования</h3><div class="bt-settings">
+              <div><label for="btSymbol" class="muted">Торговая пара</label><input class="inp" id="btSymbol" value="BTCUSDT" autocomplete="off"></div>
+              <div><label for="btDays" class="muted">Глубина истории</label><select class="inp" id="btDays"><option value="14">14 дней</option><option value="30">30 дней</option><option value="60">60 дней</option><option value="90">90 дней</option></select></div>
+              <div><label for="btSplit" class="muted">Разделение выборки</label><select class="inp" id="btSplit"><option value="70">70% Train / 30% Test</option><option value="80">80% Train / 20% Test</option></select></div>
+            </div><h3>Фильтры стратегии</h3><p class="muted">Каждый фильтр влияет на допуск сигнала. Включайте их по одному, чтобы видеть реальный вклад в результат.</p>
+            <div class="filter-list">
+              <label class="filter-option"><input type="checkbox" id="btEma"><span><strong>EMA Alignment 1H</strong><br><span class="muted">Торговля по направлению старшего тренда.</span></span></label>
+              <label class="filter-option"><input type="checkbox" id="btRsi"><span><strong>RSI Filter</strong><br><span class="muted">Отсечение перегретых участков рынка.</span></span></label>
+              <label class="filter-option"><input type="checkbox" id="btAtr"><span><strong>ATR Volatility</strong><br><span class="muted">Исключение слишком низкой волатильности.</span></span></label>
+              <label class="filter-option"><input type="checkbox" id="btCandle"><span><strong>Candle Quality</strong><br><span class="muted">Проверка качества сигнальной свечи.</span></span></label>
+            </div><div class="bt-actions"><button class="btn-lime" id="btRun" onclick="runBacktest()">Запустить тест</button><span class="muted">Результаты Train и Test будут показаны отдельно.</span></div>
+            <div id="btResult" class="result-panel hidden" aria-live="polite"></div></div>
+          </div>
+          <div id="tabStyle" class="hidden">
+            <div class="page-head"><div><h1 class="page-title">Оформление</h1><p>Настройте цветовую схему TradingLegacy под себя. Изменения применяются ко всему интерфейсу.</p></div><span class="badge badge-lime" id="themeCurrentLabel">Тёмная тема</span></div>
+            <div class="card"><h3>Готовые темы</h3><p class="muted" style="margin-top:6px">Выберите одну из пяти палитр. Тема меняет фон, поверхности, акценты, границы и цвет текста.</p><div class="theme-grid" id="themeGrid"></div></div>
+            <div class="card"><h3>Конструктор собственной палитры</h3><p class="muted" style="margin-top:6px">Настройте пять основных цветов и сохраните собственный вариант.</p>
+              <div class="theme-pickers">
+                <label class="theme-pick"><span>Фон</span><input type="color" id="cBg" value="#070a10"><code id="cBgV">#070a10</code></label>
+                <label class="theme-pick"><span>Основной акцент</span><input type="color" id="cAcc" value="#00f5a0"><code id="cAccV">#00f5a0</code></label>
+                <label class="theme-pick"><span>Второй акцент</span><input type="color" id="cAcc2" value="#ffb020"><code id="cAcc2V">#ffb020</code></label>
+                <label class="theme-pick"><span>Основной текст</span><input type="color" id="cText" value="#e8ecf4"><code id="cTextV">#e8ecf4</code></label>
+                <label class="theme-pick"><span>Вторичный текст</span><input type="color" id="cMut" value="#8a93a6"><code id="cMutV">#8a93a6</code></label>
+              </div>
+              <input class="inp" id="cName" maxlength="24" placeholder="Название собственной темы" style="margin-top:8px">
+              <div class="theme-actions"><button class="btn-ghost" id="btnRandom" type="button">🎲 Случайная палитра</button><button class="btn-ghost" id="btnApplyCustom" type="button">Предпросмотр</button><button class="btn-lime" id="btnSaveCustom" type="button">Сохранить свою тему</button></div>
+              <div id="myThemes" style="display:grid;gap:8px;margin-top:14px"></div>
+            </div>
+            <div class="card"><h3>Обмен палитрой</h3><p class="muted" style="margin:6px 0 12px">Скопируйте код своей темы или вставьте код, который вам отправили.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><input class="inp" id="importCode" placeholder="Код палитры #TL…" style="flex:1;min-width:180px;margin:0"><button class="btn-ghost" id="btnImportTheme" type="button">Импортировать</button><button class="btn-ghost" id="btnExportTheme" type="button">Скопировать код</button></div><p class="muted" id="themeStatus" role="status" style="margin-top:10px"></p></div>
+          </div>
+          <div id="tabAdmin" class="hidden"><div class="page-head"><div><h1 class="page-title">Админ-панель</h1><p>Управление пользователями, доступом и аудитом платформы.</p></div><span class="badge badge-warn">Только администраторы</span></div><div class="card"><h3>Сводка платформы</h3><div id="adminStats" class="admin-grid"><div class="empty-state">Загрузка статистики…</div></div></div><div class="card"><h3>Пользователи</h3><div style="display:flex;gap:10px;flex-wrap:wrap;margin:12px 0"><input class="inp" style="flex:1;min-width:180px;margin:0" id="adminSearch" placeholder="Email, Telegram ID или @username"><button class="btn-lime" onclick="searchAdminUsers()">Найти</button></div><div id="adminUsers"><div class="empty-state">Введите email, Telegram ID или @username для поиска пользователя.</div></div></div><div class="card"><h3>Журнал событий</h3><p class="muted">Последние действия пользователей и администраторов.</p><div id="adminAudit" class="admin-json" style="margin-top:12px">Загрузка…</div></div></div>
         </main>
       </div>
     </section>
   </div>
 
+  <div id="subscriptionModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="subscriptionModalTitle">
+    <div class="modal-card">
+      <div class="modal-head"><div><span class="badge badge-lime">TRADINGLEGACY MEMBERSHIP</span><h2 id="subscriptionModalTitle" style="margin-top:10px">Выберите свой тариф</h2><p class="muted" style="margin-top:5px">Подберите уровень доступа. Вы сможете изменить решение позже в профиле.</p></div><button class="modal-close" onclick="closeSubscriptionModal()" aria-label="Закрыть">×</button></div>
+      <div class="modal-plans">
+        <article class="modal-plan"><div><div class="plan-name">Free</div><div class="plan-price">0 ₽ <span>/ мес</span></div><p class="muted">Чтобы познакомиться с платформой.</p><ul class="plan-features"><li>5 сигналов в день</li><li>1 аккаунт Bybit</li><li>Базовая стратегия</li></ul></div><button class="btn-ghost" onclick="selectPlan(0)">Продолжить бесплатно</button></article>
+        <article class="modal-plan featured"><div><span class="badge badge-lime">ПОПУЛЯРНЫЙ</span><div class="plan-name" style="margin-top:10px">Plus</div><div class="plan-price">59 ₽ <span>/ мес</span></div><p class="muted">Больше инструментов для анализа.</p><ul class="plan-features"><li>20 сигналов в день</li><li>Все фильтры стратегий</li><li>Расширенный бэктест</li></ul></div><button class="btn-lime" onclick="selectPlan(1)">Выбрать Plus</button></article>
+        <article class="modal-plan prime"><div><div class="plan-name">Prime</div><div class="plan-price">119 ₽ <span>/ мес</span></div><p class="muted">Максимальный доступ.</p><ul class="plan-features"><li>Безлимитные сигналы</li><li>Неограниченные аккаунты</li><li>Все доступные функции</li></ul></div><button class="btn-lime" onclick="selectPlan(2)">Выбрать Prime</button></article>
+      </div>
+      <p id="planModalStatus" class="muted" role="status" style="margin-top:14px"></p>
+      <p class="muted" style="font-size:12px;margin-top:8px">Оплата Plus и Prime пока не подключена. Выбор платного тарифа не спишет деньги и не активирует подписку автоматически.</p>
+    </div>
+  </div>
+
   <script>
-    function showPublic(sec) {
-      ['secLanding', 'secPricing', 'secAuth', 'secApp'].forEach(id => document.getElementById(id).classList.add('hidden'));
-      const map = { landing: 'secLanding', pricing: 'secPricing', auth: 'secAuth' };
-      document.getElementById(map[sec]).classList.remove('hidden');
-    }
-    function enterApp() {
-      ['secLanding', 'secPricing', 'secAuth'].forEach(id => document.getElementById(id).classList.add('hidden'));
-      document.getElementById('secApp').classList.remove('hidden');
-    }
-    function switchTab(name, btn) {
-      document.querySelectorAll('.side-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      ['tabDash', 'tabSignals', 'tabStrategies', 'tabRisk', 'tabBybit', 'tabModes', 'tabTelegram','tabBacktest','tabSubscription','tabAdmin']
-        .forEach(id => document.getElementById(id).classList.add('hidden'));
-      const map = { dash: 'tabDash', signals: 'tabSignals', strategies: 'tabStrategies', risk: 'tabRisk', bybit: 'tabBybit', modes: 'tabModes', telegram: 'tabTelegram', backtest:'tabBacktest', subscription:'tabSubscription', admin:'tabAdmin' };
-      document.getElementById(map[name]).classList.remove('hidden');
-    }
+    const pageIds={dash:'tabDash',profile:'tabProfile',style:'tabStyle',signals:'tabSignals',strategies:'tabStrategies',risk:'tabRisk',bybit:'tabBybit',modes:'tabModes',telegram:'tabTelegram',backtest:'tabBacktest',admin:'tabAdmin'};
+    function showPublic(sec,updateUrl=true){['secLanding','secAuth','secApp'].forEach(id=>document.getElementById(id).classList.add('hidden'));document.getElementById('publicNav').classList.remove('hidden');const target=sec==='auth'?'secAuth':'secLanding';document.getElementById(target).classList.remove('hidden');if(updateUrl)history.pushState({page:sec},'',sec==='landing'?'/':'#auth');}
+    async function openTerminal(){if(currentMe){enterApp();return;}showPublic('auth');}
+    function enterApp(){['secLanding','secAuth'].forEach(id=>document.getElementById(id).classList.add('hidden'));document.getElementById('publicNav').classList.add('hidden');document.getElementById('secApp').classList.remove('hidden');}
+    let subscriptionRequired=false;
+    function openSubscriptionModal(required=false){subscriptionRequired=required;const modal=document.getElementById('subscriptionModal');modal.classList.remove('hidden');document.body.style.overflow='hidden';document.getElementById('planModalStatus').textContent=required?'Выберите тариф, чтобы перейти в личный кабинет.':'';}
+    function closeSubscriptionModal(){if(subscriptionRequired)return;document.getElementById('subscriptionModal').classList.add('hidden');document.body.style.overflow='';}
+    async function selectPlan(tier){const out=document.getElementById('planModalStatus');out.textContent='Сохраняем выбор…';try{const r=await fetch('/api/subscription/select',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({tier})});const d=await r.json().catch(()=>({}));if(!r.ok){out.textContent=d.error||'Для платных тарифов пока не настроена оплата. Вы можете продолжить с Free.';return;}currentMe=await (await fetch('/api/me',{credentials:'same-origin'})).json();subscriptionRequired=false;closeSubscriptionModal();renderMe();renderProfile();}catch(e){out.textContent='Не удалось сохранить выбор. Попробуйте ещё раз.';}}
+    function switchTab(name,btn,updateUrl=true){if(!pageIds[name]||(name==='admin'&&!currentMe?.isAdmin))return;document.querySelectorAll('.side-btn').forEach(b=>b.classList.remove('active'));const active=btn||document.querySelector(`[onclick*="switchTab('${name}'"]`);if(active)active.classList.add('active');Object.values(pageIds).forEach(id=>document.getElementById(id).classList.add('hidden'));document.getElementById(pageIds[name]).classList.remove('hidden');if(updateUrl)history.pushState({page:name},'', '#app/'+name);}
+    window.addEventListener('popstate',()=>{const route=location.hash.replace('#','');if(route.startsWith('app/')){if(currentMe){enterApp();switchTab(route.split('/')[1],null,false);}else showPublic('auth',false);}else if(route==='auth')showPublic('auth',false);else if(!currentMe)showPublic('landing',false);});
     let authAction='login', currentMe=null;
     function authMode(mode){authAction=mode;document.getElementById('authSubmit').textContent=mode==='login'?'Войти':mode==='register'?'Создать аккаунт':'Отправить инструкции';document.getElementById('authPass').classList.toggle('hidden',mode==='reset');}
     async function loginDemo(){const email=document.getElementById('authEmail').value,password=document.getElementById('authPass').value,status=document.getElementById('authStatus');let url='/api/auth/login',body={email,password,rememberMe:true};if(authAction==='register'){url='/api/auth/register';body={email,password};}if(authAction==='reset'){url='/api/auth/forgot-password';body={email};}try{const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify(body)});const d=await r.json().catch(()=>({}));if(!r.ok){status.textContent=d.error||d.errors?.join(', ')||'Ошибка авторизации';return;}if(authAction==='reset'){status.textContent=d.message;return;}await loadMe();}catch(e){status.textContent='Не удалось связаться с сервером.';}}
-    async function loadMe(){const r=await fetch('/api/me',{credentials:'same-origin'});if(!r.ok){showPublic('auth');return;}currentMe=await r.json();enterApp();document.getElementById('adminMenu').classList.toggle('hidden',!currentMe.isAdmin);const sub=document.getElementById('subscriptionInfo');if(sub)sub.textContent=`${currentMe.plan} • Остаток сигналов сегодня: ${currentMe.remaining<0?'∞':currentMe.remaining}`;
-      renderTelegramStatus();renderMe();loadSignals();if(currentMe.isAdmin){const [stats,audit]=await Promise.all([fetch('/api/admin/stats'),fetch('/api/admin/audit')]);document.getElementById('adminStats').textContent=JSON.stringify(await stats.json());document.getElementById('adminAudit').textContent=JSON.stringify(await audit.json(),null,2);}}
+    async function loadMe(){let r=await fetch('/api/me',{credentials:'same-origin'});if(!r.ok){showPublic('auth');return;}currentMe=await r.json();const tgInit=window.Telegram?.WebApp?.initData;if(tgInit&&!currentMe.telegram){try{const linked=await fetch('/api/auth/telegram/link-current',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({initData:tgInit})});if(linked.ok){r=await fetch('/api/me',{credentials:'same-origin'});if(r.ok)currentMe=await r.json();}}catch(e){console.warn('Telegram account auto-link unavailable',e);}}enterApp();document.getElementById('adminMenu').classList.toggle('hidden',!currentMe.isAdmin);const sub=document.getElementById('subscriptionInfo');if(sub)sub.textContent=`${currentMe.plan} • Остаток сигналов сегодня: ${currentMe.remaining<0?'∞':currentMe.remaining}`;
+      renderTelegramStatus();renderMe();renderProfile();loadSignals();if(currentMe.isAdmin){await loadAdminOverview();await searchAdminUsers();}const route=location.hash.replace('#','');if(route.startsWith('app/'))switchTab(route.split('/')[1],null,false);else switchTab('dash',null,false);if(!currentMe.onboardingComplete&&Number(currentMe.planTier)===0)openSubscriptionModal(true);}
+    async function renderProfile(){if(!currentMe)return;const m=currentMe;const el=id=>document.getElementById(id);const used=Number(m.signalsDeliveredToday||0),limit=Number(m.dailyLimit??5),unlimited=limit<0;const percent=unlimited?0:Math.min(100,limit?used/limit*100:0);el('profilePlan').textContent=m.plan||'Free';el('profileEmail').textContent=m.email||'Telegram-профиль';el('profileTelegram').textContent='Telegram: '+(m.telegram||'не привязан');el('profileEmailDetail').textContent=m.email||'—';el('profileTelegramDetail').textContent=m.telegram||'Не привязан';el('profileLoginMethod').textContent=m.telegram?'Telegram'+(m.email&&!m.email.endsWith('@telegram.local')?' + Email':''):'Email';el('profileName').textContent=m.telegram||((m.email||'').split('@')[0])||'Трейдер';el('profileAccounts').textContent=m.exchangeAccounts?.length??0;const since=m.createdUtc?new Date(m.createdUtc):null;el('profileSince').textContent='Участник с '+(since?since.toLocaleDateString('ru-RU'):'—');el('profileDays').textContent=since?Math.max(1,Math.floor((Date.now()-since.getTime())/86400000)):'—';el('profileDailyLimit').textContent=unlimited?'Без ограничений':limit;el('profileUsedLabel').textContent=unlimited?`${used} сигналов`:`${used} / ${limit}`;el('profileUsagePercent').textContent=unlimited?'Безлимитный тариф':Math.round(percent)+'%';el('profileUsageBar').style.width=unlimited?'100%':percent+'%';el('profileExpiry').textContent=m.subscriptionExpiresUtc?new Date(m.subscriptionExpiresUtc).toLocaleDateString('ru-RU'):'Без срока';el('profilePlanDetail').textContent=unlimited?'Безлимитные сигналы · полный доступ':`${unlimited?'Безлимит':limit+' сигналов в день'} · ${m.subscriptionExpiresUtc?'до '+new Date(m.subscriptionExpiresUtc).toLocaleDateString('ru-RU'):'без срока действия'}`;el('profileSignals').textContent=m.signalsDeliveredTotal??0;el('profileAvatar').src=m.avatarUrl||'/assets/avatar-default.svg';el('profileActivity').textContent=`Получено сигналов: ${m.signalsDeliveredTotal??0}. Сегодня: ${used}. Подключено аккаунтов биржи: ${m.exchangeAccounts?.length??0}.`;}
+    async function uploadAvatar(input){const file=input.files?.[0];if(!file)return;const status=document.getElementById('profileAvatar');if(file.size>2*1024*1024){alert('Изображение должно быть не больше 2 МБ.');input.value='';return;}if(!['image/jpeg','image/png','image/webp'].includes(file.type)){alert('Поддерживаются только JPG, PNG и WebP.');input.value='';return;}const preview=URL.createObjectURL(file);status.src=preview;const data=new FormData();data.append('avatar',file);try{const r=await fetch('/api/profile/avatar',{method:'POST',body:data,credentials:'same-origin'});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Не удалось загрузить аватар.');status.src=d.avatarUrl+'?v='+Date.now();currentMe.avatarUrl=d.avatarUrl;}catch(e){status.src=currentMe?.avatarUrl||'/assets/avatar-default.svg';alert(e.message);}finally{URL.revokeObjectURL(preview);input.value='';}}
+
     function renderMe(){const m=currentMe,s=m.strategy||{};document.getElementById('kpiPlan').textContent=m.plan;document.getElementById('kpiLimit').textContent=m.dailyLimit<0?'∞':`${m.remaining} / ${m.dailyLimit}`;for(const [id,k] of [['stEma','ema'],['stRsi','rsi'],['stAtr','atr'],['stCandle','candle']])document.getElementById(id).checked=!!s[k];}
     async function saveStrategies(){const c=id=>document.getElementById(id).checked;const r=await fetch('/api/settings/strategies',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({enabled:currentMe?.strategy?.enabled??true,ema:c('stEma'),rsi:c('stRsi'),atr:c('stAtr'),candle:c('stCandle')})});const d=await r.json().catch(()=>({}));document.getElementById('stOut').textContent=r.ok?'Сохранено':d.error||'Ошибка сохранения';if(r.ok)await loadMe();}
-    async function loadSignals(){const r=await fetch('/api/signals');if(!r.ok)return;const d=await r.json();if(d.items.length)document.getElementById('signalList').textContent=d.items.map(x=>`${x.symbol} ${x.side} • вход ${x.entryPrice} • SL ${x.stopLoss} • TP ${x.takeProfit}`).join('\n');}
+    async function loadSignals(){const r=await fetch('/api/signals');if(!r.ok)return;const d=await r.json(),host=document.getElementById('signalList');host.innerHTML='';if(!d.items.length){host.className='empty-state';host.textContent=d.isExhausted?'Дневной лимит сигналов исчерпан. Новые уведомления появятся после обновления лимита.':'Пока нет подтверждённых сетапов. Когда сканер найдёт Sweep + MSS, сигнал появится здесь.';return;}host.className='';d.items.forEach(x=>{const row=document.createElement('div');row.className='admin-user';row.style.gridTemplateColumns='1fr auto';const info=document.createElement('div');info.innerHTML='<strong></strong><div class="muted"></div>';info.querySelector('strong').textContent=x.symbol+' · '+x.side;info.querySelector('.muted').textContent='Вход '+x.entryPrice+' · SL '+x.stopLoss+' · TP '+x.takeProfit;const time=document.createElement('span');time.className='muted';time.textContent=x.createdUtc?new Date(x.createdUtc).toLocaleString():'';row.append(info,time);host.append(row);});}
     window.addEventListener('focus',async()=>{if(!currentMe)return;const r=await fetch('/api/me');if(r.ok){currentMe=await r.json();renderTelegramStatus();}});
-    function renderTelegramStatus(){const linked=!!currentMe?.telegram;document.getElementById('telegramStatus').textContent=linked?`Подключён: ${currentMe.telegram}`:'Telegram не подключён';document.getElementById('telegramConnect').classList.toggle('hidden',linked);document.getElementById('telegramDisconnect').classList.toggle('hidden',!linked);}
+    function renderTelegramStatus(){const linked=!!currentMe?.telegram;document.getElementById('telegramStatus').textContent=linked?`Аккаунт Telegram уже подключён: ${currentMe.telegram}. Уведомления будут приходить в этот чат.`:'Telegram не подключён к профилю.';document.getElementById('telegramConnect').classList.toggle('hidden',linked);document.getElementById('telegramDisconnect').classList.toggle('hidden',!linked);}
     async function connectTelegram(){const out=document.getElementById('telegramFeedback');out.textContent='Создаём одноразовую ссылку...';try{const r=await fetch('/api/telegram/link',{method:'POST',credentials:'same-origin'});const d=await r.json().catch(()=>({}));if(!r.ok){out.textContent=d.detail||d.error||'Не удалось создать ссылку';return;}out.innerHTML='';const a=document.createElement('a');a.href=d.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Открыть Telegram-бота и нажать Start';a.style.color='var(--accent)';out.appendChild(a); }catch(e){out.textContent='Ошибка соединения с сервером.';}}
     async function disconnectTelegram(){const out=document.getElementById('telegramFeedback');const r=await fetch('/api/telegram/link',{method:'DELETE',credentials:'same-origin'});if(!r.ok){out.textContent='Не удалось отвязать Telegram.';return;}currentMe.telegram=null;renderTelegramStatus();out.textContent='Telegram отвязан.';}
-    async function logout(){await fetch('/api/auth/logout',{method:'POST',credentials:'same-origin'});currentMe=null;showPublic('landing');}
-    async function runBacktest(){const body={symbol:document.getElementById('btSymbol').value,daysBack:Number(document.getElementById('btDays').value),trainPercent:Number(document.getElementById('btSplit').value),ema:document.getElementById('btEma').checked,rsi:document.getElementById('btRsi').checked,atr:document.getElementById('btAtr').checked,candle:document.getElementById('btCandle').checked};const el=document.getElementById('btResult');el.textContent='Расчёт...';const r=await fetch('/api/backtest/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});el.textContent=JSON.stringify(await r.json(),null,2);}
-    async function searchAdminUsers(){const q=encodeURIComponent(document.getElementById('adminSearch').value);const r=await fetch('/api/admin/users?search='+q);document.getElementById('adminUsers').textContent=JSON.stringify(await r.json(),null,2);}
-    async function initSession(){const r=await fetch('/api/me');if(r.ok)await loadMe();}
+    async function logout(){await fetch('/api/auth/logout',{method:'POST',credentials:'same-origin'});currentMe=null;authMode('login');showPublic('landing');}
+    async function runBacktest(){const body={symbol:document.getElementById('btSymbol').value.trim().toUpperCase(),daysBack:Number(document.getElementById('btDays').value),trainPercent:Number(document.getElementById('btSplit').value),ema:document.getElementById('btEma').checked,rsi:document.getElementById('btRsi').checked,atr:document.getElementById('btAtr').checked,candle:document.getElementById('btCandle').checked};const el=document.getElementById('btResult'),btn=document.getElementById('btRun');if(!/^[A-Z0-9]{5,20}$/.test(body.symbol)){el.classList.remove('hidden');el.textContent='Проверьте торговую пару, например BTCUSDT.';return;}el.classList.remove('hidden');el.textContent='Загружаем историю и рассчитываем результаты…';btn.disabled=true;btn.textContent='Выполняется…';try{const r=await fetch('/api/backtest/run',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify(body)});const d=await r.json().catch(()=>({error:'Сервер вернул некорректный ответ'}));el.innerHTML='';const pre=document.createElement('pre');pre.className='admin-json';pre.textContent=JSON.stringify(d,null,2);el.appendChild(pre);if(!r.ok)pre.textContent='Ошибка '+r.status+': '+(d.error||d.detail||JSON.stringify(d));}catch(e){el.textContent='Не удалось выполнить запрос. Проверьте соединение и повторите попытку.';}finally{btn.disabled=false;btn.textContent='Запустить тест';}}
+    async function loadAdminOverview(){const [sr,ar]=await Promise.all([fetch('/api/admin/stats'),fetch('/api/admin/audit')]);if(!sr.ok)return;const d=await sr.json(),stats=document.getElementById('adminStats');stats.innerHTML='';for(const [label,value] of [['Пользователи',d.users],['Сигналы',d.signals],['Доставки',d.deliveries],['Аккаунты Bybit',d.accounts]]){const el=document.createElement('div');el.className='admin-stat';const small=document.createElement('span');small.className='muted';small.textContent=label;const strong=document.createElement('strong');strong.textContent=value;el.append(small,strong);stats.append(el);}if(ar.ok){const logs=await ar.json(),out=document.getElementById('adminAudit');out.innerHTML='';logs.slice(0,50).forEach(x=>{const row=document.createElement('div');row.style.cssText='padding:9px 0;border-bottom:1px solid var(--border)';row.textContent=new Date(x.createdUtc).toLocaleString()+' · '+x.action+' · '+(x.details||'');out.append(row);});if(!logs.length)out.textContent='Событий пока нет.';}}
+    async function searchAdminUsers(){const q=encodeURIComponent(document.getElementById('adminSearch').value.trim());const host=document.getElementById('adminUsers');host.textContent='Поиск…';const r=await fetch('/api/admin/users?search='+q,{credentials:'same-origin'});const rows=await r.json().catch(()=>[]);host.innerHTML='';if(!r.ok){host.textContent='Не удалось загрузить пользователей.';return;}if(!rows.length){host.innerHTML='<div class="empty-state">Пользователи не найдены.</div>';return;}rows.forEach(u=>{const row=document.createElement('div');row.className='admin-user';row.style.alignItems='center';const info=document.createElement('div');info.style.minWidth='180px';const title=document.createElement('strong');title.textContent=u.email||'Без email';const meta=document.createElement('div');meta.className='muted';meta.textContent='ID: '+u.id+(u.telegram?' · Telegram: '+u.telegram:'')+(u.telegramId?' · TG ID: '+u.telegramId:'');const current=document.createElement('div');current.className='muted';const sub=u.subscription;current.textContent=sub?(sub.plan+' · '+(!sub.active?'истекла':sub.expiresUtc?'до '+new Date(sub.expiresUtc).toLocaleString():'бессрочно')):'Подписка не назначена';info.append(title,meta,current);const status=document.createElement('span');status.innerHTML=`<i class="status-dot ${u.isBlocked?'off':''}"></i>${u.isBlocked?'Заблокирован':'Активен'}`;const actions=document.createElement('div');actions.style.cssText='display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end;align-items:center';const plan=document.createElement('select');plan.className='inp';plan.style.cssText='width:auto;min-width:100px;margin:0;padding:8px';[['Free',0],['Plus',1],['Prime',2]].forEach(([name,val])=>{const o=document.createElement('option');o.value=val;o.textContent=name;plan.append(o);});if(sub)plan.value=String(sub.tier);const days=document.createElement('input');days.className='inp';days.type='number';days.min='0';days.max='36500';days.value='30';days.title='Дней доступа; 0 — бессрочно';days.style.cssText='width:82px;margin:0;padding:8px';const grant=document.createElement('button');grant.className='btn-ghost';grant.textContent='Выдать / продлить';grant.onclick=()=>setUserPlan(u.id,Number(plan.value),Number(days.value),grant);const revoke=document.createElement('button');revoke.className='btn-ghost';revoke.textContent='Отозвать';revoke.disabled=!sub||sub.tier===0;revoke.onclick=()=>revokeUserPlan(u.id,revoke);const block=document.createElement('button');block.className='btn-ghost';block.textContent=u.isBlocked?'Разблокировать':'Блок';block.onclick=()=>setUserBlocked(u.id,!u.isBlocked,block);actions.append(plan,days,grant,revoke,block);row.append(info,status,actions);host.append(row);});}
+    async function revokeUserPlan(id,btn){if(!confirm('Отозвать платную подписку и вернуть пользователя на Free?'))return;btn.disabled=true;try{const r=await fetch('/api/admin/users/'+encodeURIComponent(id)+'/subscription/revoke',{method:'POST',credentials:'same-origin'});const d=await r.json().catch(()=>({}));if(!r.ok){alert(d.error||'Не удалось отозвать подписку.');return;}await searchAdminUsers();await loadAdminOverview();}finally{btn.disabled=false;}}
+    async function setUserPlan(id,tier,days,btn){if(!Number.isInteger(days)||days<0||days>36500){alert('Укажите количество дней от 0 до 36500. Ноль означает бессрочно.');return;}btn.disabled=true;try{const r=await fetch('/api/admin/users/'+encodeURIComponent(id)+'/subscription',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({tier,days})});const d=await r.json().catch(()=>({}));if(!r.ok){alert(d.error||'Не удалось изменить тариф пользователя.');return;}btn.textContent='Выдано';await searchAdminUsers();await loadAdminOverview();}finally{btn.disabled=false;}}
+    async function setUserBlocked(id,blocked,btn){btn.disabled=true;try{const r=await fetch('/api/admin/users/'+encodeURIComponent(id)+'/block',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({blocked})});if(!r.ok){alert('Не удалось изменить статус пользователя.');return;}await searchAdminUsers();}finally{btn.disabled=false;}}
+    async function initSession(){const r=await fetch('/api/me',{credentials:'same-origin'});if(r.ok){await loadMe();return;}const initData=window.Telegram?.WebApp?.initData;if(initData){try{const login=await fetch('/api/auth/telegram',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({initData})});if(login.ok){window.Telegram.WebApp.ready();await loadMe();return;}}catch(e){console.warn('Telegram WebApp sign-in unavailable',e);}}const route=location.hash.replace('#','');if(route.startsWith('app/'))showPublic('auth',false);else showPublic('landing',false);}
     document.addEventListener('DOMContentLoaded',initSession);
     async function calcRisk() {
       const res = await fetch('/api/autorisk', {
@@ -396,6 +516,38 @@
       }
       document.getElementById('kpiMode').textContent = m;
     }
+  </script>\n  <script>
+  (function(){'use strict';
+    const root=document.documentElement, $=id=>document.getElementById(id), KEY='apex-theme', CUSTOM='apex-custom-vars', SAVED='apex-theme-lib';
+    const presets={
+      dark:{label:'Тёмная',desc:'Классическая тьма и зелёный неон',bg:'#070a10',bg2:'#0c1119',acc:'#00f5a0',acc2:'#ffb020',text:'#e8ecf4',mut:'#8a93a6'},
+      orange:{label:'Тёмно-оранжевая',desc:'Тёплый уголь и янтарные акценты',bg:'#0c0703',bg2:'#171006',acc:'#ffb020',acc2:'#ff7a45',text:'#f6efe3',mut:'#a3906f'},
+      violet:{label:'Фиолетовая',desc:'Глубокий индиго и неоновая сирень',bg:'#0a0714',bg2:'#130c24',acc:'#a78bfa',acc2:'#f472b6',text:'#ece8f8',mut:'#9187ad'},
+      ice:{label:'Ледяная',desc:'Холодный сапфир и морозный циан',bg:'#060b12',bg2:'#0a1522',acc:'#38bdf8',acc2:'#818cf8',text:'#e6f1fa',mut:'#7e93a8'},
+      crimson:{label:'Багровая',desc:'Багровый закат и тёмная вишня',bg:'#0d0508',bg2:'#180a10',acc:'#ff5d73',acc2:'#ffb020',text:'#f7e9ec',mut:'#a68089'}
+    };
+    const rgb=h=>{h=h.replace('#','');return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)].join(',')};
+    const mix=(h,t)=>{const a=h.match(/[0-9a-f]{2}/gi).map(x=>parseInt(x,16));return '#'+a.map(x=>Math.round(x+(255-x)*t).toString(16).padStart(2,'0')).join('')};
+    function vars(t){const bg2=t.bg2||mix(t.bg,.06),a=rgb(t.acc),b=rgb(t.acc2),bg=rgb(t.bg);return {'--bg':t.bg,'--bg2':bg2,'--surface':`rgba(${a},.055)`,'--surface-hi':`rgba(${a},.105)`,'--card':`rgba(${a},.055)`,'--border':`rgba(${a},.16)`,'--line':`rgba(${a},.16)`,'--line-hi':`rgba(${a},.30)`,'--lime':t.acc,'--acc':t.acc,'--accent':t.acc,'--acc2':t.acc2,'--acc-soft':`rgba(${a},.13)`,'--acc-line':`rgba(${a},.42)`,'--text':t.text,'--muted':t.mut,'--mut':t.mut,'--lime-text':t.bg,'--glass':`rgba(${bg},.62)`};}
+    let active='dark', custom=null, saved=[];
+    function apply(t,key,label){Object.entries(vars(t)).forEach(([k,v])=>root.style.setProperty(k,v));active=key;root.classList.add('theme-fade');setTimeout(()=>root.classList.remove('theme-fade'),260);$('themeCurrentLabel').textContent=label||t.label||'Своя тема';$('themeGrid')?.querySelectorAll('.theme-card').forEach(x=>x.classList.toggle('active',x.dataset.theme===key));localStorage.setItem(KEY,key);}
+    function render(){const grid=$('themeGrid');if(!grid)return;grid.innerHTML='';Object.entries(presets).forEach(([key,t])=>card(grid,key,t));if(custom)card(grid,'custom',custom);saved.forEach((t,i)=>card(grid,'saved-'+i,t));}
+    function card(host,key,t){const b=document.createElement('button');b.type='button';b.className='theme-card';b.dataset.theme=key;b.innerHTML=`<span class="tc-dots"><i style="background:${t.bg}"></i><i style="background:${t.acc}"></i><i style="background:${t.acc2}"></i></span><span class="tc-name"></span><span class="tc-desc"></span><span class="tc-check">✓</span>`;b.querySelector('.tc-name').textContent=t.label;b.querySelector('.tc-desc').textContent=t.desc||'Пользовательская палитра';b.addEventListener('click',()=>apply(t,key,t.label));host.appendChild(b);}
+    function values(){return {bg:$('cBg').value,acc:$('cAcc').value,acc2:$('cAcc2').value,text:$('cText').value,mut:$('cMut').value,label:$('cName').value.trim()||'Своя тема',desc:'Пользовательская палитра'}}
+    function setPick(t){[['cBg','bg'],['cAcc','acc'],['cAcc2','acc2'],['cText','text'],['cMut','mut']].forEach(([id,k])=>{if($(id)){$(id).value=t[k];$(id+'V').textContent=t[k]}});$('cName').value=t.label||'';}
+    function updateLabels(){['cBg','cAcc','cAcc2','cText','cMut'].forEach(id=>$(id+'V').textContent=$(id).value)}
+    ['cBg','cAcc','cAcc2','cText','cMut'].forEach(id=>$(id)?.addEventListener('input',updateLabels));
+    $('btnRandom')?.addEventListener('click',()=>{const h=Math.floor(Math.random()*360),h2=(h+70+Math.random()*100)%360;const hex=(h,s,l)=>{s/=100;l/=100;const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>Math.round(255*(l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1))))).toString(16).padStart(2,'0');return '#'+f(0)+f(8)+f(4)};setPick({bg:hex(h,28,5),acc:hex(h,85,58),acc2:hex(h2,80,56),text:hex(h,24,90),mut:hex(h,12,58),label:'Моя палитра'});updateLabels();$('themeStatus').textContent='Новая палитра создана. Нажмите «Предпросмотр» или сохраните её.';});
+    $('btnApplyCustom')?.addEventListener('click',()=>{custom=values();apply(custom,'custom',custom.label);});
+    $('btnSaveCustom')?.addEventListener('click',()=>{custom=values();localStorage.setItem(CUSTOM,JSON.stringify(custom));saved=JSON.parse(localStorage.getItem(SAVED)||'[]');saved=saved.filter(x=>x.label!==custom.label);saved.push(custom);localStorage.setItem(SAVED,JSON.stringify(saved));renderSaved();render();apply(custom,'custom',custom.label);$('themeStatus').textContent='Тема сохранена в этом браузере.';});
+    function renderSaved(){const host=$('myThemes');if(!host)return;host.innerHTML='';saved.forEach((t,i)=>{const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 0;border-bottom:1px solid var(--border)';const name=document.createElement('strong');name.textContent=t.label;const use=document.createElement('button');use.className='btn-ghost';use.textContent='Применить';use.onclick=()=>apply(t,'saved-'+i,t.label);const code=document.createElement('button');code.className='btn-ghost';code.textContent='Код';code.onclick=()=>copyCode(t);const del=document.createElement('button');del.className='btn-ghost';del.textContent='Удалить';del.onclick=()=>{saved.splice(i,1);localStorage.setItem(SAVED,JSON.stringify(saved));renderSaved();render()};row.append(name,use,code,del);host.appendChild(row);});if(!saved.length)host.textContent='Сохранённых пользовательских тем пока нет.';}
+    function apexCode(t){const bytes=[];['bg','acc','acc2','text','mut'].forEach(k=>{const h=t[k].replace('#','');for(let i=0;i<6;i+=2)bytes.push(parseInt(h.slice(i,i+2),16));});let bin='';bytes.forEach(x=>bin+=String.fromCharCode(x));return '#APEX'+btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+    async function copyCode(t){const code=apexCode(t);try{await navigator.clipboard.writeText(code);$('themeStatus').textContent='Код палитры скопирован: '+code;}catch(e){$('importCode').value=code;$('themeStatus').textContent='Код готов — скопируйте его из поля.';}}
+    $('btnExportTheme')?.addEventListener('click',()=>copyCode(values()));
+    $('btnImportTheme')?.addEventListener('click',()=>{try{let c=$('importCode').value.trim();if(c.slice(0,5).toUpperCase()!=='#APEX')throw Error();let b64=c.slice(5).replace(/-/g,'+').replace(/_/g,'/');while(b64.length%4)b64+='=';const bin=atob(b64);if(bin.length!==15)throw Error();const hex=i=>'#'+[0,1,2].map(j=>bin.charCodeAt(i*3+j).toString(16).padStart(2,'0')).join('');const nm=$('cName').value.trim()||('Импорт '+c.slice(5,9));const t={bg:hex(0),acc:hex(1),acc2:hex(2),text:hex(3),mut:hex(4),label:nm,desc:'Импортированная палитра'};saved=saved.filter(x=>x.label.toLowerCase()!==nm.toLowerCase());saved.push(t);localStorage.setItem(SAVED,JSON.stringify(saved));custom=t;setPick(t);localStorage.setItem(CUSTOM,JSON.stringify({cBg:t.bg,cAcc:t.acc,cAcc2:t.acc2,cText:t.text,cMut:t.mut}));apply(t,'custom',t.label);renderSaved();render();$('importCode').value='';$('themeStatus').textContent='Палитра добавлена в «Свои темы» и применена.';}catch(e){$('themeStatus').textContent='Неверный код. Он должен начинаться с #APEX.';}});
+    try{saved=JSON.parse(localStorage.getItem(SAVED)||'[]');if(saved.length&&saved[0].v)saved=saved.map(x=>({bg:x.v.cBg,acc:x.v.cAcc,acc2:x.v.cAcc2,text:x.v.cText,mut:x.v.cMut,label:x.n,desc:'Пользовательская палитра'}));custom=JSON.parse(localStorage.getItem(CUSTOM)||'null');if(custom&&custom.cBg)custom={bg:custom.cBg,acc:custom.cAcc,acc2:custom.cAcc2,text:custom.cText,mut:custom.cMut,label:custom.label||'Своя тема',desc:'Пользовательская палитра'};}catch(e){saved=[];custom=null;}
+    if(custom)setPick(custom);render();renderSaved();const key=localStorage.getItem(KEY)||'dark';const initial=key==='custom'&&custom?custom:key.startsWith('saved-')&&saved[+key.slice(6)]?saved[+key.slice(6)]:presets[key]||presets.dark;apply(initial,key,initial.label||presets[key]?.label);
+  })();
   </script>
 </body>
 </html>
