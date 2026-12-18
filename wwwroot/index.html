@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" class="auth-pending">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -280,9 +280,45 @@
     .by-key{font-family:ui-monospace,monospace;letter-spacing:.06em}.by-rights{margin:12px 0}
     .by-steps{margin:10px 0 16px;padding-left:20px;color:var(--muted);font-size:13px;line-height:1.7}
     #byOut{min-height:20px;margin-bottom:12px}
+    /* Do not flash the public landing/auth screen while the existing session is being restored. */
+    html.auth-pending body > .container { display: none !important; }
+    html.auth-pending body { background: #08090B; }
+
+    /* Startup gate: always cover every page until auth is resolved and minimum splash time elapsed. */
+    #startupGate {
+      position: fixed; inset: 0; z-index: 2147483000;
+      display: flex; align-items: center; justify-content: center;
+      padding: 28px; background:
+        radial-gradient(ellipse at 50% 42%, rgba(0,230,164,.13), transparent 48%),
+        linear-gradient(145deg, #080d0c 0%, #08090b 55%, #050707 100%);
+      opacity: 1; visibility: visible;
+      transition: opacity .28s ease, visibility .28s ease;
+    }
+    #startupGate.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .startup-inner { width: min(100%, 360px); text-align: center; }
+    .startup-mark {
+      width: 66px; height: 66px; margin: 0 auto 22px; border-radius: 20px;
+      display: grid; place-items: center; color: #07110e; font-size: 25px; font-weight: 900;
+      background: linear-gradient(135deg,#00f0a8,#6effc9);
+      box-shadow: 0 0 48px rgba(0,240,168,.22);
+    }
+    .startup-name { color: #f3fff9; font-size: 23px; font-weight: 800; letter-spacing: -.5px; }
+    .startup-caption { margin-top: 8px; color: #8ca49b; font-size: 13px; }
+    .startup-track { height: 3px; margin: 28px auto 0; width: 190px; overflow: hidden; border-radius: 9px; background: rgba(255,255,255,.09); }
+    .startup-track:after { content:""; display:block; height:100%; width:42%; border-radius:9px; background:#00e6a4; animation: startup-slide 1.05s ease-in-out infinite; }
+    @keyframes startup-slide { from { transform:translateX(-110%); } to { transform:translateX(340%); } }
+    @media (prefers-reduced-motion: reduce) { .startup-track:after { animation:none; width:100%; } }
   </style>
 </head>
 <body>
+  <div id="startupGate" role="status" aria-live="polite">
+    <div class="startup-inner">
+      <div class="startup-mark">TL</div>
+      <div class="startup-name">TradingLegacy</div>
+      <div class="startup-caption">Восстанавливаем рабочее пространство…</div>
+      <div class="startup-track"></div>
+    </div>
+  </div>
   <div class="container">
     <header>
       <div class="logo"><span class="logo-dot"></span>TradingLegacy</div>
@@ -610,7 +646,25 @@
     async function setUserPlan(id,tier,days,btn){if(!Number.isInteger(days)||days<0||days>36500){alert('Укажите количество дней от 0 до 36500. Ноль означает бессрочно.');return;}btn.disabled=true;try{const r=await fetch('/api/admin/users/'+encodeURIComponent(id)+'/subscription',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({tier,days})});const d=await r.json().catch(()=>({}));if(!r.ok){alert(d.error||'Не удалось изменить тариф пользователя.');return;}btn.textContent='Выдано';await searchAdminUsers();await loadAdminOverview();}finally{btn.disabled=false;}}
     async function setUserBlocked(id,blocked,btn){btn.disabled=true;try{const r=await fetch('/api/admin/users/'+encodeURIComponent(id)+'/block',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({blocked})});if(!r.ok){alert('Не удалось изменить статус пользователя.');return;}await searchAdminUsers();}finally{btn.disabled=false;}}
     async function initSession(){const r=await fetch('/api/me',{credentials:'same-origin'});if(r.ok){await loadMe();return;}const initData=window.Telegram?.WebApp?.initData;if(initData){try{const login=await fetch('/api/auth/telegram',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({initData})});if(login.ok){window.Telegram.WebApp.ready();await loadMe();return;}}catch(e){console.warn('Telegram WebApp sign-in unavailable',e);}}const route=location.hash.replace('#','');if(route.startsWith('app/'))showPublic('auth',false);else showPublic('landing',false);}
-    document.addEventListener('DOMContentLoaded',initSession);
+    document.addEventListener('DOMContentLoaded',async()=>{
+      const startupStartedAt=Date.now();
+      try {
+        await Promise.all([
+          initSession(),
+          new Promise(resolve=>setTimeout(resolve,Math.max(0,2000-(Date.now()-startupStartedAt))))
+        ]);
+      } catch(error) {
+        console.error('Session initialization failed',error);
+        showPublic('landing',false);
+      } finally {
+        document.documentElement.classList.remove('auth-pending');
+        const gate=document.getElementById('startupGate');
+        if(gate) {
+          gate.classList.add('is-hidden');
+          window.setTimeout(()=>gate.remove(),350);
+        }
+      }
+    });
     function renderAccounts(){const list=currentMe?.exchangeAccounts||[],max=currentMe?.maxAccounts??1,host=document.getElementById('byList');document.getElementById('byCount').textContent=max<0?`${list.length} · без лимита`:`${list.length} из ${max}`;document.getElementById('byForm').classList.toggle('hidden',max>=0&&list.length>=max);host.innerHTML='';list.forEach(x=>{const card=document.createElement('div');card.className='card by-card'+(x.isTestnet?' test':'');card.innerHTML='<div class="by-top"><div><strong></strong><div class="muted by-key"></div></div><span class="badge"></span></div><div class="muted by-rights"></div><button class="btn-ghost">Удалить ключ</button>';card.querySelector('strong').textContent=x.label;card.querySelector('.by-key').textContent=x.apiKeyMasked;const badge=card.querySelector('.badge');badge.textContent=x.isTestnet?'TEST':'LIVE';badge.classList.add(x.isTestnet?'badge-warn':'badge-lime');card.querySelector('.by-rights').textContent=x.permissionsSummary==='ContractTrade'?(x.isTestnet?'Торговля разрешена · для режима TEST':'Торговля разрешена · для режима LIVE'):'Только чтение: ордера по этому ключу не выставляются';card.querySelector('button').onclick=()=>removeAccount(x.id);host.append(card);});}
     async function reloadAccounts(){const r=await fetch('/api/me');if(r.ok){currentMe=await r.json();renderAccounts();renderProfile();}}
     async function removeAccount(id){if(!confirm('Удалить этот ключ?'))return;const out=document.getElementById('byOut');const r=await fetch('/api/bybit/accounts/'+id,{method:'DELETE'});const d=await r.json().catch(()=>({}));out.textContent=r.ok?'Ключ удалён':d.error||'Не удалось удалить';if(r.ok)await reloadAccounts();}
