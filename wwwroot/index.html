@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" class="auth-pending">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -280,6 +280,8 @@
     .by-key{font-family:ui-monospace,monospace;letter-spacing:.06em}.by-rights{margin:12px 0}
     .by-steps{margin:10px 0 16px;padding-left:20px;color:var(--muted);font-size:13px;line-height:1.7}
     #byOut{min-height:20px;margin-bottom:12px}
+    /* Do not flash the public landing/auth screen while the existing session is being restored. */
+    html.auth-pending body { visibility: hidden; }
   </style>
 </head>
 <body>
@@ -610,7 +612,11 @@
     async function setUserPlan(id,tier,days,btn){if(!Number.isInteger(days)||days<0||days>36500){alert('Укажите количество дней от 0 до 36500. Ноль означает бессрочно.');return;}btn.disabled=true;try{const r=await fetch('/api/admin/users/'+encodeURIComponent(id)+'/subscription',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({tier,days})});const d=await r.json().catch(()=>({}));if(!r.ok){alert(d.error||'Не удалось изменить тариф пользователя.');return;}btn.textContent='Выдано';await searchAdminUsers();await loadAdminOverview();}finally{btn.disabled=false;}}
     async function setUserBlocked(id,blocked,btn){btn.disabled=true;try{const r=await fetch('/api/admin/users/'+encodeURIComponent(id)+'/block',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({blocked})});if(!r.ok){alert('Не удалось изменить статус пользователя.');return;}await searchAdminUsers();}finally{btn.disabled=false;}}
     async function initSession(){const r=await fetch('/api/me',{credentials:'same-origin'});if(r.ok){await loadMe();return;}const initData=window.Telegram?.WebApp?.initData;if(initData){try{const login=await fetch('/api/auth/telegram',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({initData})});if(login.ok){window.Telegram.WebApp.ready();await loadMe();return;}}catch(e){console.warn('Telegram WebApp sign-in unavailable',e);}}const route=location.hash.replace('#','');if(route.startsWith('app/'))showPublic('auth',false);else showPublic('landing',false);}
-    document.addEventListener('DOMContentLoaded',initSession);
+    document.addEventListener('DOMContentLoaded',()=>{
+      initSession()
+        .catch(error=>{console.error('Session initialization failed',error);showPublic('landing',false);})
+        .finally(()=>document.documentElement.classList.remove('auth-pending'));
+    });
     function renderAccounts(){const list=currentMe?.exchangeAccounts||[],max=currentMe?.maxAccounts??1,host=document.getElementById('byList');document.getElementById('byCount').textContent=max<0?`${list.length} · без лимита`:`${list.length} из ${max}`;document.getElementById('byForm').classList.toggle('hidden',max>=0&&list.length>=max);host.innerHTML='';list.forEach(x=>{const card=document.createElement('div');card.className='card by-card'+(x.isTestnet?' test':'');card.innerHTML='<div class="by-top"><div><strong></strong><div class="muted by-key"></div></div><span class="badge"></span></div><div class="muted by-rights"></div><button class="btn-ghost">Удалить ключ</button>';card.querySelector('strong').textContent=x.label;card.querySelector('.by-key').textContent=x.apiKeyMasked;const badge=card.querySelector('.badge');badge.textContent=x.isTestnet?'TEST':'LIVE';badge.classList.add(x.isTestnet?'badge-warn':'badge-lime');card.querySelector('.by-rights').textContent=x.permissionsSummary==='ContractTrade'?(x.isTestnet?'Торговля разрешена · для режима TEST':'Торговля разрешена · для режима LIVE'):'Только чтение: ордера по этому ключу не выставляются';card.querySelector('button').onclick=()=>removeAccount(x.id);host.append(card);});}
     async function reloadAccounts(){const r=await fetch('/api/me');if(r.ok){currentMe=await r.json();renderAccounts();renderProfile();}}
     async function removeAccount(id){if(!confirm('Удалить этот ключ?'))return;const out=document.getElementById('byOut');const r=await fetch('/api/bybit/accounts/'+id,{method:'DELETE'});const d=await r.json().catch(()=>({}));out.textContent=r.ok?'Ключ удалён':d.error||'Не удалось удалить';if(r.ok)await reloadAccounts();}
