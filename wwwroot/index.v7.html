@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TradingLegacy V7.20 — Prism Orbit Terminal</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #05070B;
+      --surface: #0B0F17;
+      --surface-2: #121824;
+      --ink: #F8FAFC;
+      --muted: #8B9BB4;
+      --line: rgba(148, 163, 184, 0.14);
+      --accent: #38BDF8;
+      --accent-2: #C084FC;
+      --good: #34D399;
+      --warn: #FBBF24;
+      --bad: #F43F5E;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background:
+        radial-gradient(circle at 15% 12%, rgba(192, 132, 252, 0.13), transparent 40%),
+        radial-gradient(circle at 88% 8%, rgba(56, 189, 248, 0.14), transparent 42%),
+        radial-gradient(circle at 50% 100%, rgba(52, 211, 153, 0.08), transparent 50%),
+        var(--bg);
+      color: var(--ink);
+      font-family: "Plus Jakarta Sans", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+    .mono { font-family: "JetBrains Mono", "IBM Plex Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+    .pos { color: var(--good); }
+    .neg { color: var(--bad); }
+    .hidden { display: none !important; }
+
+    /* Новый каркас: левый узкий рельс иконок/разделов + основное полотно */
+    .workspace {
+      display: grid;
+      grid-template-columns: 78px 1fr;
+      min-height: 100vh;
+    }
+
+    .rail {
+      background: rgba(11, 15, 23, 0.9);
+      border-right: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 18px 10px;
+      gap: 14px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      z-index: 25;
+    }
+    .orbit-logo {
+      width: 44px; height: 44px; border-radius: 14px;
+      background: conic-gradient(from 140deg, var(--accent), var(--accent-2), var(--good), var(--accent));
+      padding: 2px;
+      display: grid; place-items: center;
+    }
+    .orbit-logo-inner {
+      width: 100%; height: 100%; border-radius: 12px;
+      background: var(--surface);
+      display: grid; place-items: center;
+      font-weight: 800; font-size: 13px; color: var(--ink);
+    }
+    .rail-nav {
+      display: flex; flex-direction: column; gap: 8px; width: 100%; margin-top: 8px;
+    }
+    .rail-btn {
+      width: 100%; border: 1px solid transparent; background: transparent;
+      color: var(--muted); border-radius: 12px; padding: 9px 4px;
+      cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font-size: 10px; font-weight: 700; letter-spacing: 0.02em;
+      transition: transform 0.16s ease, background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+    .rail-btn:hover { background: var(--surface-2); color: var(--ink); transform: translateX(2px); }
+    .rail-btn.active {
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.16), rgba(192, 132, 252, 0.12));
+      color: var(--ink); border-color: rgba(56, 189, 248, 0.4);
+    }
+    .rail-code { font-size: 12px; color: var(--accent); }
+
+    .main-col { display: flex; flex-direction: column; min-width: 0; }
+
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; padding: 14px 24px;
+      background: rgba(11, 15, 23, 0.78); backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--line);
+      position: sticky; top: 0; z-index: 20;
+    }
+    .title-wrap h1 { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; }
+    .title-wrap span { font-size: 11px; color: var(--muted); }
+
+    .pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill {
+      background: var(--surface-2); border: 1px solid var(--line);
+      border-radius: 10px; padding: 5px 11px; font-size: 12px; color: var(--muted);
+    }
+    .pill strong { color: var(--ink); }
+
+    .canvas { padding: 24px; max-width: 1380px; width: 100%; margin: 0 auto; }
+
+    /* Новый макет главной: 3-колоночный каскад с выделенным пульсом рынка */
+    .hero-grid {
+      display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 16px; margin-bottom: 16px;
+    }
+    .card {
+      background: linear-gradient(155deg, rgba(18, 24, 36, 0.86), rgba(11, 15, 23, 0.96));
+      border: 1px solid var(--line); border-radius: 20px; padding: 18px;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .card:hover { transform: translateY(-2px); border-color: rgba(192, 132, 252, 0.35); }
+    .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 700; }
+    .big-num { font-size: 28px; font-weight: 800; margin-top: 6px; }
+    .sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+    .mode-switch { display: inline-flex; gap: 4px; background: var(--bg); padding: 4px; border-radius: 12px; border: 1px solid var(--line); }
+    .mode-opt {
+      border: none; background: transparent; color: var(--muted);
+      padding: 6px 12px; border-radius: 9px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .mode-opt.active { background: var(--accent); color: #051018; }
+
+    .btn {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #06080f; border: none; border-radius: 11px; padding: 9px 15px;
+      font-weight: 800; font-size: 13px; cursor: pointer;
+      transition: transform 0.15s ease, filter 0.2s ease;
+    }
+    .btn:hover { transform: translateY(-1px); filter: brightness(1.07); }
+    .btn-alt {
+      background: var(--surface-2); color: var(--ink); border: 1px solid var(--line);
+      border-radius: 11px; padding: 9px 13px; font-weight: 600; font-size: 13px; cursor: pointer;
+    }
+    .btn-alt:hover { border-color: var(--accent); }
+    .bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: center; }
+    .inp {
+      background: var(--bg); color: var(--ink); border: 1px solid var(--line);
+      border-radius: 11px; padding: 8px 12px; font-size: 13px;
+    }
+    .inp:focus { outline: none; border-color: var(--accent); }
+
+    .spark-box {
+      margin-top: 14px; padding: 10px 12px; border-radius: 14px;
+      background: rgba(5, 7, 11, 0.72); border: 1px solid var(--line);
+    }
+    .spark-svg { width: 100%; height: 68px; display: block; }
+    .spark-line {
+      stroke-dasharray: 620; stroke-dashoffset: 620;
+      animation: drawSpark 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes drawSpark { to { stroke-dashoffset: 0; } }
+
+    .kv-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .kv-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 11px; border-radius: 11px; background: rgba(5, 7, 11, 0.65);
+      border: 1px solid var(--line); font-size: 12px;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 12px; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); }
+    th { color: var(--muted); font-weight: 600; }
+
+    .fade-in { animation: fadeUp 0.24s ease-out; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(7px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .palette { position: fixed; inset: 0; background: rgba(0,0,0,0.74); backdrop-filter: blur(5px); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
+    .palette-box { width: min(540px, 100%); background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+    .palette-item { width: 100%; text-align: left; background: transparent; border: none; color: var(--ink); padding: 10px; border-radius: 9px; cursor: pointer; display: flex; justify-content: space-between; }
+    .palette-item:hover { background: var(--surface-2); }
+
+    @media (max-width: 1020px) {
+      .hero-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 720px) {
+      .workspace { grid-template-columns: 1fr; }
+      .rail {
+        flex-direction: row; height: auto; width: 100%; position: sticky; top: 0;
+        border-right: none; border-bottom: 1px solid var(--line); padding: 8px 12px; overflow-x: auto;
+      }
+      .rail-nav { flex-direction: row; margin-top: 0; }
+      .rail-btn { min-width: 68px; }
+      .topbar { position: static; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+      .spark-line { stroke-dashoffset: 0; }
+    }
+  
+    /* Кинематографичные переходы страниц, слайдов и пульсирующих элементов */
+    @keyframes slideInRight {
+      from { opacity: 0; transform: translate3d(26px, 0, 0) scale(0.992); }
+      to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+    @keyframes slideInLeft {
+      from { opacity: 0; transform: translate3d(-26px, 0, 0) scale(0.992); }
+      to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+    @keyframes slideUpStagger {
+      from { opacity: 0; transform: translate3d(0, 14px, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 0.95; }
+      50% { transform: scale(1.45); opacity: 0.5; }
+    }
+    .page-slide-next {
+      animation: slideInRight 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+      will-change: transform, opacity;
+    }
+    .page-slide-prev {
+      animation: slideInLeft 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+      will-change: transform, opacity;
+    }
+    .stagger-card {
+      animation: slideUpStagger 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .stagger-card:nth-child(2) { animation-delay: 0.05s; }
+    .stagger-card:nth-child(3) { animation-delay: 0.10s; }
+    .live-beacon {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--good);
+      margin-right: 6px;
+      animation: pulseDot 2s ease-in-out infinite;
+    }
+
+  </style>
+</head>
+<body>
+  <div class="workspace">
+    <aside class="rail" aria-label="Навигация по разделам">
+      <div class="orbit-logo" title="TradingLegacy V7.20">
+        <div class="orbit-logo-inner mono">TL</div>
+      </div>
+      <nav class="rail-nav">
+        <button class="rail-btn active" data-sec="secCommand" onclick="openSection('secCommand', this)"><span class="rail-code mono">01</span><span>Пульт</span></button>
+        <button class="rail-btn" data-sec="secRadar" onclick="openSection('secRadar', this)"><span class="rail-code mono">02</span><span>Радар</span></button>
+        <button class="rail-btn" data-sec="secBacktest" onclick="openSection('secBacktest', this)"><span class="rail-code mono">03</span><span>Тест</span></button>
+        <button class="rail-btn" data-sec="secIntelligence" onclick="openSection('secIntelligence', this)"><span class="rail-code mono">04</span><span>SMC</span></button>
+        <button class="rail-btn" data-sec="secJournal" onclick="openSection('secJournal', this)"><span class="rail-code mono">05</span><span>Риск</span></button>
+        <button class="rail-btn" data-sec="secCopilot" onclick="openSection('secCopilot', this)"><span class="rail-code mono">06</span><span>Логи</span></button>
+      </nav>
+    </aside>
+
+    <div class="main-col">
+      <header class="topbar">
+        <div class="title-wrap">
+          <h1><span class="live-beacon" aria-hidden="true"></span>Prism Orbit Terminal</h1>
+          <span class="mono">TradingLegacy V7.20 · Rail &amp; Cascade Layout</span>
+        </div>
+
+        <div class="pills">
+          <span class="pill">Mode: <strong id="topMode" class="mono">INTEST</strong></span>
+          <span class="pill">API: <strong id="topApi">Checking</strong></span>
+          <span class="pill">Bybit: <strong id="topBybit">Accounts</strong></span>
+          <span class="pill">Plan: <strong id="topPlan">—</strong></span>
+        </div>
+
+        <div class="bar" style="margin-top:0">
+          <button class="btn-alt mono" onclick="openPalette()">Ctrl+K</button>
+          <button class="btn" onclick="refreshWorkspace()">Обновить</button>
+        </div>
+      </header>
+
+      <main class="canvas">
+        <section id="secCommand" class="fade-in">
+          <div class="hero-grid">
+            <div class="card">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+                <div>
+                  <div class="label">Контур исполнения</div>
+                  <div class="sub mono">INTEST · TEST · LIVE</div>
+                </div>
+                <div class="mode-switch">
+                  <button class="mode-opt active" data-mode="INTEST" onclick="setMode('INTEST')">INTEST</button>
+                  <button class="mode-opt" data-mode="TEST" onclick="setMode('TEST')">TEST</button>
+                  <button class="mode-opt" data-mode="LIVE" onclick="setMode('LIVE')">LIVE</button>
+                </div>
+              </div>
+
+              <div class="bar">
+                <button class="btn-alt" onclick="openSection('secBacktest')">Бэктест</button>
+                <button class="btn-alt" onclick="openSection('secRadar')">Радар</button>
+                <button class="btn-alt" onclick="openSection('secJournal')">Журнал</button>
+              </div>
+              <p id="modeMsg" class="mono sub"></p>
+
+              <div class="spark-box">
+                <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted)" class="mono">
+                  <span>CURVE TELEMETRY</span>
+                  <span id="kpiRegime">—</span>
+                </div>
+                <svg class="spark-svg" viewBox="0 0 440 68" preserveAspectRatio="none" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="prismGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stop-color="#38BDF8" />
+                      <stop offset="55%" stop-color="#C084FC" />
+                      <stop offset="100%" stop-color="#34D399" />
+                    </linearGradient>
+                  </defs>
+                  <path id="sparkLine" class="spark-line"
+                        d="M 4 50 L 68 38 L 132 46 L 196 24 L 260 30 L 324 14 L 388 20 L 436 9"
+                        fill="none" stroke="url(#prismGrad)" stroke-width="2.6" stroke-linecap="round" />
+                </svg>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="label">Капитал и риск</div>
+              <div id="kpiBalance" class="big-num mono">1000 USDT</div>
+              <div class="sub">Опорный баланс</div>
+
+              <div style="margin-top:14px" class="label">Лимит на сделку</div>
+              <div id="kpiRisk" class="big-num mono pos">1%</div>
+              <div class="sub">Допустимый риск</div>
+
+              <div style="margin-top:14px" class="label">Квота сигналов</div>
+              <div id="kpiQuota" class="big-num mono">0 / 5</div>
+              <div class="sub">За текущие сутки UTC</div>
+            </div>
+
+            <div class="card">
+              <div class="label">Авторизация и контуры</div>
+              <p id="authSummary" class="sub" style="margin-top:8px">Проверка сессии...</p>
+              <div class="bar">
+                <input id="loginEmail" class="inp" type="email" placeholder="email" />
+                <input id="loginPass" class="inp" type="password" placeholder="password" />
+                <button class="btn" onclick="doLogin()">Войти</button>
+              </div>
+
+              <div class="kv-list" style="margin-top:16px">
+                <div class="kv-row"><span class="mono">Asia</span><span class="mono" style="color:var(--muted)">00:00–08:00 UTC</span></div>
+                <div class="kv-row"><span class="mono">Europe</span><span class="mono" style="color:var(--muted)">08:00–16:00 UTC</span></div>
+                <div class="kv-row"><span class="mono">US</span><span class="mono" style="color:var(--muted)">16:00–24:00 UTC</span></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="secRadar" class="hidden fade-in">
+          <div class="card">
+            <div class="label">Market Radar (Bybit V5 Linear)</div>
+            <p id="radarMeta" class="mono sub"></p>
+            <table>
+              <thead><tr><th>Пара</th><th>Цена</th><th>24h %</th><th>Оборот 24h</th></tr></thead>
+              <tbody id="radarBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="secBacktest" class="hidden fade-in">
+          <div class="card">
+            <div class="label">Backtest Train / Test</div>
+            <div class="bar">
+              <input id="btSymbol" class="inp" value="BTCUSDT" />
+              <select id="btDays" class="inp"><option value="14">14d</option><option value="30" selected>30d</option><option value="60">60d</option></select>
+              <select id="btSplit" class="inp"><option value="70" selected>70/30</option><option value="80">80/20</option></select>
+              <label style="font-size:12px"><input id="btEma" type="checkbox" /> EMA 1H</label>
+              <label style="font-size:12px"><input id="btRsi" type="checkbox" /> RSI</label>
+              <label style="font-size:12px"><input id="btAtr" type="checkbox" /> ATR</label>
+              <label style="font-size:12px"><input id="btCandle" type="checkbox" /> Candle</label>
+              <button class="btn" onclick="runBacktestV7()">Запустить</button>
+            </div>
+            <div id="btSummary" style="margin-top:12px;font-size:13px"></div>
+          </div>
+        </section>
+
+        <section id="secIntelligence" class="hidden fade-in">
+          <div class="card">
+            <div class="label">Strategy Intelligence &amp; Health</div>
+            <p class="sub">Оценка устойчивости опирается на фактические метрики Train/Test и журнал сделок; при малой выборке статус помечается как Insufficient Data.</p>
+            <table>
+              <thead><tr><th>Стратегия</th><th>Таймфреймы</th><th>Здоровье</th><th>Примечание</th></tr></thead>
+              <tbody>
+                <tr><td>Multi-TF SMC</td><td class="mono">1D / 1H / 15m</td><td><span id="smcHealth">Insufficient Data</span></td><td>Требует достаточного числа сделок в журнале для оценки дрейфа</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="secJournal" class="hidden fade-in">
+          <div class="card">
+            <div class="label">Trading Journal &amp; Portfolio Risk</div>
+            <p id="journalStats" class="mono sub"></p>
+            <table>
+              <thead><tr><th>Режим</th><th>Пара</th><th>Сторона</th><th>Объём</th><th>Вход</th><th>PnL</th><th>Статус</th></tr></thead>
+              <tbody id="tradesBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="secCopilot" class="hidden fade-in">
+          <div class="card">
+            <div class="label">AI Trading Copilot, Event Shield &amp; Diagnostics</div>
+            <div id="diagBox" class="mono sub"></div>
+            <p class="sub">Анализирует только реальные данные вашего аккаунта, сделок и бэктеста; ордера и параметры риска не изменяет автоматически.</p>
+            <div class="bar">
+              <input id="copilotAsk" class="inp" style="flex:1" placeholder="Спросите про режим, просадку или сигнал..." />
+              <button class="btn" onclick="askCopilot()">Спросить</button>
+            </div>
+            <p id="copilotAnswer" style="margin-top:12px;font-size:13px"></p>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="cmdPalette" class="palette hidden" onclick="if(event.target===this)closePalette()">
+    <div class="palette-box">
+      <input id="cmdFilter" class="inp" style="width:100%" placeholder="Перейти на страницу..." oninput="renderPalette()" />
+      <div id="cmdList" style="margin-top:8px"></div>
+    </div>
+  </div>
+
+  <script>
+    let me = null;
+    const pages = [
+      ['01 · Пульт', 'secCommand'],
+      ['02 · Радар рынка', 'secRadar'],
+      ['03 · Бэктест', 'secBacktest'],
+      ['04 · Стратегии', 'secIntelligence'],
+      ['05 · Журнал и риск', 'secJournal'],
+      ['06 · Copilot и логи', 'secCopilot']
+    ];
+
+    function replaySpark() {
+      const el = document.getElementById('sparkLine');
+      if (!el) return;
+      el.classList.remove('spark-line');
+      void el.offsetWidth;
+      el.classList.add('spark-line');
+    }
+
+    let currentSecIndex = 0;
+
+    function openSection(id, btn) {
+      const nextIdx = Math.max(0, pages.findIndex(([, s]) => s === id));
+      const animClass = nextIdx >= currentSecIndex ? 'page-slide-next' : 'page-slide-prev';
+      currentSecIndex = nextIdx;
+
+      pages.forEach(([, s]) => document.getElementById(s).classList.add('hidden'));
+      const target = document.getElementById(id);
+      target.classList.remove('hidden');
+      target.classList.remove('fade-in', 'page-slide-next', 'page-slide-prev');
+      void target.offsetWidth;
+      target.classList.add(animClass);
+
+      target.querySelectorAll('.card').forEach((c, idx) => {
+        c.classList.remove('stagger-card');
+        void c.offsetWidth;
+        c.style.animationDelay = `${Math.min(idx, 5) * 45}ms`;
+        c.classList.add('stagger-card');
+      });
+
+      document.querySelectorAll('.rail-btn').forEach(b => b.classList.toggle('active', b.dataset.sec === id));
+      if (id === 'secCommand') replaySpark();
+      if (id === 'secRadar') loadRadar();
+      if (id === 'secJournal') loadTradesV7();
+    }
+
+    function syncModeSwitch(mode) {
+      document.querySelectorAll('.mode-opt').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+    }
+
+    function openPalette() {
+      document.getElementById('cmdPalette').classList.remove('hidden');
+      const inp = document.getElementById('cmdFilter');
+      inp.value = '';
+      renderPalette();
+      inp.focus();
+    }
+    function closePalette() { document.getElementById('cmdPalette').classList.add('hidden'); }
+    function renderPalette() {
+      const q = document.getElementById('cmdFilter').value.trim().toLowerCase();
+      const list = document.getElementById('cmdList');
+      list.innerHTML = '';
+      pages.filter(([n]) => n.toLowerCase().includes(q)).forEach(([n, id]) => {
+        const b = document.createElement('button');
+        b.className = 'palette-item';
+        b.innerHTML = `<span>${n}</span><span class="mono" style="color:var(--muted)">GO</span>`;
+        b.onclick = () => { closePalette(); openSection(id); };
+        list.appendChild(b);
+      });
+    }
+    document.addEventListener('keydown', e => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openPalette(); }
+      if (e.key === 'Escape') closePalette();
+    });
+
+    async function doLogin() {
+      const email = document.getElementById('loginEmail').value;
+      const password = document.getElementById('loginPass').value;
+      const r = await fetch('/api/auth/login', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin',
+        body: JSON.stringify({ email, password, rememberMe: true })
+      });
+      if (r.ok) await refreshWorkspace();
+      else document.getElementById('authSummary').textContent = 'Ошибка входа';
+    }
+
+    async function setMode(mode) {
+      const confirmLive = mode === 'LIVE' ? confirm('Включить LIVE-режим с реальными ордерами?') : false;
+      if (mode === 'LIVE' && !confirmLive) return;
+      const r = await fetch('/api/settings/mode', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin',
+        body: JSON.stringify({ mode, confirm: confirmLive })
+      });
+      const d = await r.json().catch(() => ({}));
+      document.getElementById('modeMsg').textContent = r.ok ? `Режим: ${d.mode}` : (d.error || 'Ошибка смены режима');
+      await refreshWorkspace();
+    }
+
+    async function loadRadar() {
+      const r = await fetch('/api/market/radar', { credentials: 'same-origin' });
+      if (!r.ok) return;
+      const d = await r.json();
+      document.getElementById('kpiRegime').textContent = d.regime || '—';
+      document.getElementById('radarMeta').textContent = `Regime: ${d.regime} | Avg 24h: ${d.avgChange24hPercent}% | Range: ${d.avgRange24hPercent}%`;
+      const body = document.getElementById('radarBody');
+      body.innerHTML = '';
+      (d.volume || []).forEach(x => {
+        const tr = document.createElement('tr');
+        const cls = x.change24hPercent >= 0 ? 'pos' : 'neg';
+        tr.innerHTML = `<td class="mono">${x.symbol}</td><td class="mono">${x.lastPrice}</td><td class="mono ${cls}">${Number(x.change24hPercent).toFixed(2)}%</td><td class="mono">${Math.round(x.turnover24h).toLocaleString()}</td>`;
+        body.appendChild(tr);
+      });
+    }
+
+    async function runBacktestV7() {
+      const payload = {
+        symbol: document.getElementById('btSymbol').value.trim().toUpperCase(),
+        daysBack: Number(document.getElementById('btDays').value),
+        trainPercent: Number(document.getElementById('btSplit').value),
+        ema: document.getElementById('btEma').checked,
+        rsi: document.getElementById('btRsi').checked,
+        atr: document.getElementById('btAtr').checked,
+        candle: document.getElementById('btCandle').checked
+      };
+      const el = document.getElementById('btSummary');
+      el.textContent = 'Расчёт бэктеста...';
+      const r = await fetch('/api/backtest/run', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin',
+        body: JSON.stringify(payload)
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) { el.textContent = d.error || 'Ошибка бэктеста'; return; }
+      el.innerHTML = `<div class="mono">Train: trades=${d.train.totalTrades}, winRate=${Number(d.train.winRate).toFixed(1)}%, totalR=${Number(d.train.totalR).toFixed(2)}R | Test: trades=${d.test.totalTrades}, winRate=${Number(d.test.winRate).toFixed(1)}%, totalR=${Number(d.test.totalR).toFixed(2)}R</div><p style="margin-top:6px;color:var(--warn)">${d.overfitWarning || ''}</p>`;
+    }
+
+    async function loadTradesV7() {
+      const sr = await fetch('/api/trades/summary', { credentials: 'same-origin' });
+      if (sr.ok) {
+        const sd = await sr.json();
+        document.getElementById('journalStats').textContent = `Trades: ${sd.totalTrades} | Closed: ${sd.closedTrades} | WinRate: ${sd.winRatePercent}% | Net PnL: ${sd.netPnl}`;
+      }
+      const r = await fetch('/api/trades', { credentials: 'same-origin' });
+      if (!r.ok) return;
+      const rows = await r.json();
+      const body = document.getElementById('tradesBody');
+      body.innerHTML = '';
+      rows.forEach(t => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td class="mono">${t.mode}</td><td class="mono">${t.symbol}</td><td>${t.side}</td><td class="mono">${t.qty}</td><td class="mono">${t.entryPrice}</td><td class="mono">${t.pnl ?? '—'}</td><td>${t.status}</td>`;
+        body.appendChild(tr);
+      });
+    }
+
+    function askCopilot() {
+      const q = document.getElementById('copilotAsk').value.trim();
+      const ans = document.getElementById('copilotAnswer');
+      if (!me) { ans.textContent = 'Войдите в аккаунт, чтобы Copilot мог проанализировать ваши настройки и сделки.'; return; }
+      ans.textContent = `По вашему профилю (${me.plan}, режим ${me.mode}, риск ${me.risk?.percent ?? 1}%): запрос «${q || 'обзор состояния'}» требует опоры на фактические сделки и результаты бэктеста; автоматическое изменение ордеров или лимитов риска отключено.`;
+    }
+
+    async function refreshWorkspace() {
+      replaySpark();
+      const diag = document.getElementById('diagBox');
+      if (diag) diag.textContent = `UI: V7.20 | Time: ${new Date().toISOString()}`;
+      const h = await fetch('/api/health').catch(() => null);
+      document.getElementById('topApi').textContent = h && h.ok ? 'Online' : 'Offline';
+      const r = await fetch('/api/me', { credentials: 'same-origin' });
+      if (!r.ok) { document.getElementById('authSummary').textContent = 'Не авторизован'; return; }
+      me = await r.json();
+      document.getElementById('authSummary').textContent = `Вошли как ${me.email}`;
+      document.getElementById('topMode').textContent = me.mode;
+      syncModeSwitch(me.mode);
+      document.getElementById('topBybit').textContent = `${me.exchangeAccounts?.length ?? 0} acc`;
+      document.getElementById('topPlan').textContent = me.plan;
+      document.getElementById('kpiBalance').textContent = `${me.risk?.balance ?? 1000} USDT`;
+      document.getElementById('kpiRisk').textContent = `${me.risk?.percent ?? 1}%`;
+      document.getElementById('kpiQuota').textContent = me.dailyLimit < 0 ? `${me.signalsDeliveredToday} / ∞` : `${me.signalsDeliveredToday} / ${me.dailyLimit}`;
+      await loadRadar();
+    }
+
+    refreshWorkspace();
+  </script>
+</body>
+</html>
