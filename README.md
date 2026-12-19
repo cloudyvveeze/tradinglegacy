@@ -35,3 +35,18 @@ Profile activity currently reports platform usage (signal deliveries and linked 
 В разделе «Оформление» доступны пять встроенных тем (тёмная, тёмно-оранжевая, фиолетовая, ледяная и багровая), конструктор собственной палитры с пятью цветовыми параметрами, генератор случайной палитры, сохранение нескольких пользовательских тем, а также импорт и экспорт палитры по коду.
 
 Настройки темы хранятся в localStorage текущего браузера и устройства. Они переживают обновление страницы и перезапуск Render, но пока не синхронизируются между устройствами и браузерами одного пользователя.
+
+## Market Radar API
+
+Authenticated clients can request `GET /api/market/radar`. The endpoint reads Bybit V5 linear tickers and returns liquid USDT perpetual markets grouped into gainers, losers, turnover leaders, and 24-hour range leaders. The endpoint reports its source and update timestamp. It is a market snapshot, not an entry signal or a volatility forecast.
+
+## Backtest safeguards added in V7 hardening
+
+- Train and Test are simulated as separate execution windows; a Train trade cannot remain open into Test.
+- Both windows retain prior candles as indicator warm-up context, but trades are only opened and closed inside their own window.
+- If stop and target are both touched in one candle, stop is filled first.
+- Slippage is applied adversely to both entry and exit fills; taker fees are charged on both filled notionals.
+- Monte Carlo and expectancy confidence interval fields are suppressed for fewer than 30 trades. The response includes a reliability flag and explanation.
+- The API validates the requested symbol and the supported Train split before fetching history, and returns a gateway error if history is insufficient.
+
+Funding payments, exchange-specific partial fills, liquidation simulation, and intrabar tick execution are not represented by this engine and must not be interpreted as included in its results.

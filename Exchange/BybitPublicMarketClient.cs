@@ -31,6 +31,27 @@ public sealed class BybitPublicMarketClient(HttpClient http)
         }
         return all.OrderBy(x=>x.Timestamp).TakeLast(total).ToArray();
     }
+    public async Task<IReadOnlyList<MarketTicker>> GetLinearTickersAsync(CancellationToken ct = default)
+    {
+        using var response = await http.GetAsync("/v5/market/tickers?category=linear", ct);
+        response.EnsureSuccessStatusCode();
+        using var doc = JsonDocument.Parse(await response.Content.ReadAsStreamAsync(ct));
+        if (doc.RootElement.GetProperty("retCode").GetInt32() != 0)
+            throw new HttpRequestException("Bybit ticker API returned an error.");
+        var list = doc.RootElement.GetProperty("result").GetProperty("list");
+        return list.EnumerateArray().Select(x => new MarketTicker(
+            x.GetProperty("symbol").GetString() ?? "",
+            ParseDecimal(x, "lastPrice"), ParseDecimal(x, "price24hPcnt") * 100m,
+            ParseDecimal(x, "volume24h"), ParseDecimal(x, "turnover24h"),
+            ParseDecimal(x, "highPrice24h"), ParseDecimal(x, "lowPrice24h")))
+            .Where(x => x.Symbol.EndsWith("USDT", StringComparison.OrdinalIgnoreCase) && x.LastPrice > 0m)
+            .ToArray();
+    }
+
+    private static decimal ParseDecimal(JsonElement row, string name) =>
+        row.TryGetProperty(name, out var value) && decimal.TryParse(value.GetString(), NumberStyles.Float,
+            CultureInfo.InvariantCulture, out var parsed) ? parsed : 0m;
+
     private async Task<IReadOnlyList<Candle>> FetchAsync(string symbol,string interval,int limit,long? end,CancellationToken ct)
     {
         for (var attempt=0; attempt<4; attempt++)
@@ -52,3 +73,5 @@ public sealed class BybitPublicMarketClient(HttpClient http)
         throw new HttpRequestException("Bybit rate limit exceeded after retries.");
     }
 }
+
+public sealed record MarketTicker(string Symbol, decimal LastPrice, decimal Change24hPercent, decimal Volume24h, decimal Turnover24h, decimal High24h, decimal Low24h);
